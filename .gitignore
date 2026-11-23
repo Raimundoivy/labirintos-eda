@@ -1,0 +1,7 @@
+/build/
+/labirinto
+/gerador
+/dados/grandes/
+*.o
+*.d
+__pycache__/
