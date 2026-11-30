@@ -14,8 +14,6 @@ char& passagem(std::vector<std::string>& grade, const Grafo& g, int u, int v) {
 
 }
 
-// Matriz de caracteres como vetor de linhas:
-// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 114.
 // Invariante do laço principal: as células dos vértices 0 a v-1 estão abertas,
 // e as arestas desses vértices já abriram as suas passagens.
 // Complexidade: Θ(L * C) de tempo e de espaço.
