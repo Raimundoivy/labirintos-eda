@@ -74,10 +74,11 @@ void gerarPorDfs(std::optional<Labirinto>& lab) {
     }
     if (versao == 'r' && L * C > LIMITE_DFS_RECURSIVA) {
         std::cout << "a DFS recursiva aceita até " << LIMITE_DFS_RECURSIVA << " células\n";
-        if (!ler("usar a iterativa? (s/n) ", versao) || versao != 's') {
-            return;
+        char resposta = 0;
+        if (ler("usar a iterativa? (s/n) ", resposta) && resposta == 's') {
+            lab = gerarDfsIterativa(L, C, semente);
         }
-        versao = 'i';
+        return;
     }
     lab = versao == 'r' ? gerarDfsRecursiva(L, C, semente) : gerarDfsIterativa(L, C, semente);
 }
