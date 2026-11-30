@@ -17,7 +17,7 @@ void mergesort(std::vector<T>& v, std::vector<T>& aux, int lo, int hi, Compare c
     mergesort(v, aux, lo, meio, comp);
     mergesort(v, aux, meio + 1, hi, comp);
 
-    std::copy(v.begin() + lo, v.begin() + hi + 1, aux.begin() + lo);
+    std::move(v.begin() + lo, v.begin() + hi + 1, aux.begin() + lo);
 
     int i = lo;
     int j = meio + 1;
