@@ -13,7 +13,7 @@ TESTES      = $(patsubst testes/%.cpp,build/testes/%,$(wildcard testes/teste_*.c
 .SECONDARY:
 
 # Build com um comando:
-# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016. p. 742.
+# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016. p. 741.
 all: $(PROGRAMA)
 
 # Compilação separada e ligação:
@@ -39,5 +39,5 @@ clean:
 	rm -rf build $(PROGRAMA)
 
 # Recompilação só do que mudou:
-# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016. p. 742.
+# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016. p. 741.
 -include $(wildcard $(OBJ)/src/*.d $(OBJ)/testes/*.d)
