@@ -8,8 +8,6 @@ Grafo::Grafo(int numLinhas, int numColunas) : linhas_(numLinhas), colunas_(numCo
     grau_.resize(numVertices());
 }
 
-// Quatro vizinhos da célula na grade:
-// DROZDEK, Adam. Data structures and algorithms in C++. 4. ed. Boston: Cengage Learning, 2013. p. 160.
 bool Grafo::adjacentesNaGrade(int u, int v) const {
     if (!valido(u) || !valido(v)) {
         return false;
@@ -49,8 +47,6 @@ void Grafo::inserirAresta(int u, int v) {
     ++arestas_;
 }
 
-// Remoção pela troca com o último:
-// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 350.
 // Invariante do laço: v não está nas posições 0 a k-1 do bloco de u.
 // Complexidade: O(grau(u)).
 bool Grafo::retirarDoBloco(int u, int v) {
