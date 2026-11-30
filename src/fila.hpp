@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 template <typename T>
@@ -20,15 +21,12 @@ private:
             novo[i] = itens[(inicio + i) % itens.size()];
         }
 
-        itens = novo;
+        itens = std::move(novo);
         inicio = 0;
         fim = qtd;
     }
 
 public:
-    explicit Fila(std::size_t capacidade = 8)
-        : itens(capacidade == 0 ? 8 : capacidade) {}
-
     void enqueue(const T& valor) {
         if (qtd == itens.size()) {
             crescer();
@@ -47,13 +45,6 @@ public:
     }
 
     T& front() {
-        if (empty()) {
-            throw std::out_of_range("Fila vazia");
-        }
-        return itens[inicio];
-    }
-
-    const T& front() const {
         if (empty()) {
             throw std::out_of_range("Fila vazia");
         }
