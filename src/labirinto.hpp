@@ -2,6 +2,8 @@
 
 #include "grafo.hpp"
 
+#include <string>
+
 namespace simbolo {
 constexpr char PAREDE = '#';
 constexpr char PASSAGEM = ' ';
@@ -20,3 +22,6 @@ struct Labirinto {
 
     Labirinto(int linhas, int colunas);
 };
+
+Labirinto carregarLabirinto(const std::string& caminho);
+void salvarLabirinto(const std::string& caminho, const Labirinto& lab);
