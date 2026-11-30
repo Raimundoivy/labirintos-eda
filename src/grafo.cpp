@@ -18,12 +18,8 @@ bool Grafo::adjacentesNaGrade(int u, int v) const {
 // Busca de v na lista de u:
 // CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022. p. 551.
 // Invariante do laço: v não está nas posições 0 a k-1 do bloco de u.
-// Complexidade: O(grau(u)):
-// MORIN, Pat. Open data structures: an introduction. Edmonton: AU Press, 2013. p. 255.
+// Complexidade: O(grau(u)).
 bool Grafo::temAresta(int u, int v) const {
-    if (!valido(u) || !valido(v)) {
-        return false;
-    }
     const int inicio = bloco(u);
     for (int k = 0; k < grau_[u]; ++k) {
         if (adj_[inicio + k] == v) {
