@@ -18,7 +18,7 @@ private:
         std::vector<T> novo(nova_cap);
 
         for (std::size_t i = 0; i < qtd; ++i) {
-            novo[i] = itens[(inicio + i) % itens.size()];
+            novo[i] = std::move(itens[(inicio + i) % itens.size()]);
         }
 
         itens = std::move(novo);
