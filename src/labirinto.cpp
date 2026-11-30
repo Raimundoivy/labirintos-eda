@@ -58,7 +58,7 @@ Labirinto lerLabirinto(std::istream& arquivo) {
         throw ErroArquivo(1, "o labirinto tem mais de " + std::to_string(Grafo::MAX_VERTICES) + " células");
     }
 
-    Labirinto lab(static_cast<int>(L), static_cast<int>(C));
+    Labirinto lab(L, C);
     Grafo& g = lab.grafo;
     const int altura = 2 * g.linhas() + 1;
     const int largura = 2 * g.colunas() + 1;
