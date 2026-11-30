@@ -45,7 +45,7 @@ void mergesort(std::vector<T>& v, std::vector<T>& aux, int lo, int hi, Compare c
 template <typename T, typename Compare = std::less<T>>
 void mergesort(std::vector<T>& v, Compare comp = Compare{}) {
     if (!v.empty()) {
-        std::vector<T> aux(v);
+        std::vector<T> aux(v.size());
         detalhe::mergesort(v, aux, 0, v.size() - 1, comp);
     }
 }
