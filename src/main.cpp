@@ -66,8 +66,12 @@ void gerarPorDfs(std::optional<Labirinto>& lab) {
         !ler("versão (r recursiva, i iterativa): ", versao)) {
         return;
     }
-    if (L < 1 || C < 1 || L * C > Grafo::MAX_VERTICES) {
+    if (L < 1 || C < 1 || L > Grafo::MAX_VERTICES || C > Grafo::MAX_VERTICES || L * C > Grafo::MAX_VERTICES) {
         std::cout << "L e C precisam ser maiores que zero, com até " << Grafo::MAX_VERTICES << " células\n";
+        return;
+    }
+    if (versao != 'r' && versao != 'i') {
+        std::cout << "versão inválida\n";
         return;
     }
     if (versao == 'r' && L * C > LIMITE_DFS_RECURSIVA) {
