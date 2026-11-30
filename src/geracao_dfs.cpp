@@ -3,7 +3,6 @@
 #include "pilha.hpp"
 
 #include <random>
-#include <vector>
 
 namespace {
 
