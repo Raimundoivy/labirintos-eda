@@ -2,12 +2,10 @@
 #include "desenho.hpp"
 #include "erro_arquivo.hpp"
 #include "geracao_dfs.hpp"
-#include "labirinto.hpp"
 #include "verificacao.hpp"
 
 #include <iostream>
 #include <optional>
-#include <string>
 
 namespace {
 

@@ -2,8 +2,6 @@
 
 #include "labirinto.hpp"
 
-#include <vector>
-
 struct Bfs {
     std::vector<int> dist;
     std::vector<int> pred;

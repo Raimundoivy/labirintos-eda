@@ -1,9 +1,7 @@
 #include "caminho.hpp"
-#include "labirinto.hpp"
 
 #include <cassert>
 #include <iostream>
-#include <vector>
 
 namespace {
 
