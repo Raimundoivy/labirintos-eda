@@ -1,10 +1,7 @@
 #include "desenho.hpp"
-#include "labirinto.hpp"
 
 #include <cassert>
 #include <iostream>
-#include <string>
-#include <vector>
 
 namespace {
 
