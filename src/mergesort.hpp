@@ -4,8 +4,10 @@
 #include <functional>
 #include <vector>
 
-template <typename T, typename Compare = std::less<T>>
-void mergesort(std::vector<T>& v, int lo, int hi, Compare comp = Compare{}) {
+namespace detalhe {
+
+template <typename T, typename Compare>
+void mergesort(std::vector<T>& v, int lo, int hi, Compare comp) {
     if (hi <= lo) {
         return;
     }
@@ -39,9 +41,11 @@ void mergesort(std::vector<T>& v, int lo, int hi, Compare comp = Compare{}) {
     std::copy(aux.begin(), aux.end(), v.begin() + lo);
 }
 
+}
+
 template <typename T, typename Compare = std::less<T>>
 void mergesort(std::vector<T>& v, Compare comp = Compare{}) {
     if (!v.empty()) {
-        mergesort(v, 0, v.size() - 1, comp);
+        detalhe::mergesort(v, 0, v.size() - 1, comp);
     }
 }
