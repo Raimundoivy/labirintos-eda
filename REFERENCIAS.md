@@ -6,8 +6,6 @@ DROZDEK, Adam. **Data structures and algorithms in C++**. 4. ed. Boston: Cengage
 
 GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. **Data structures and algorithms in C++**. 2. ed. Hoboken: John Wiley & Sons, 2011.
 
-MORIN, Pat. **Open data structures**: an introduction. Edmonton: AU Press, 2013.
-
 SEDGEWICK, Robert; WAYNE, Kevin. **Algorithms**. 4. ed. Upper Saddle River: Addison-Wesley, 2011.
 
 SOMMERVILLE, Ian. **Software engineering**. 10. ed. Harlow: Pearson, 2016.
