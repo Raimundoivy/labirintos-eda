@@ -20,27 +20,27 @@ void testaMergesortEstavel() {
     assert(itens[2].etiqueta == "A" && itens[3].etiqueta == "C");
 }
 
-const std::size_t MILHAO = 1000000;
+const int MILHAO = 1000000;
 
 void testaPilhaComMilhao() {
-    Pilha<std::size_t> p;
-    for (std::size_t i = 0; i < MILHAO; ++i) {
+    Pilha<int> p;
+    for (int i = 0; i < MILHAO; ++i) {
         p.push(i);
     }
     assert(p.top() == MILHAO - 1 && p.size() == MILHAO);
-    for (std::size_t i = 0; i < MILHAO; ++i) {
+    for (int i = 0; i < MILHAO; ++i) {
         p.pop();
     }
     assert(p.empty());
 }
 
 void testaFilaComMilhao() {
-    Fila<std::size_t> f;
-    for (std::size_t i = 0; i < MILHAO; ++i) {
+    Fila<int> f;
+    for (int i = 0; i < MILHAO; ++i) {
         f.enqueue(i);
     }
     assert(f.front() == 0 && f.size() == MILHAO);
-    for (std::size_t i = 0; i < MILHAO; ++i) {
+    for (int i = 0; i < MILHAO; ++i) {
         f.dequeue();
     }
     assert(f.empty());
