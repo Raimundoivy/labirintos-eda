@@ -30,8 +30,6 @@ std::string naColuna(int c) {
     return " na coluna " + std::to_string(c + 1);
 }
 
-// Passagem como aresta:
-// SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011. p. 530.
 // Invariante do laço da grade: as linhas 0 a r-1 estão validadas,
 // e as passagens dessas linhas já são arestas do grafo.
 // Complexidade: O(L * C) de tempo.
@@ -112,6 +110,8 @@ Labirinto lerLabirinto(std::istream& arquivo) {
                 throw ErroArquivo(numLinha, std::string("marca '") + ch + "' fora de uma célula" + naColuna(c));
             }
             const int u = r % 2 == 0 ? g.vertice(r / 2 - 1, c / 2) : g.vertice(r / 2, c / 2 - 1);
+            // Passagem como aresta:
+            // SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011. p. 530.
             g.inserirAresta(u, g.vertice(r / 2, c / 2));
         }
     }
