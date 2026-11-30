@@ -1,16 +1,13 @@
-#ifndef PILHA_HPP
-#define PILHA_HPP
+#pragma once
 
 #include <cstddef>
 #include <stdexcept>
 #include <vector>
 
-using namespace std;
-
 template <typename T>
 class Pilha {
 private:
-    vector<T> itens;
+    std::vector<T> itens;
 
 public:
     void push(const T& valor) {
@@ -19,21 +16,21 @@ public:
 
     void pop() {
         if (empty()) {
-            throw out_of_range("Pilha vazia");
+            throw std::out_of_range("Pilha vazia");
         }
         itens.pop_back();
     }
 
     T& top() {
         if (empty()) {
-            throw out_of_range("Pilha vazia");
+            throw std::out_of_range("Pilha vazia");
         }
         return itens.back();
     }
 
     const T& top() const {
         if (empty()) {
-            throw out_of_range("Pilha vazia");
+            throw std::out_of_range("Pilha vazia");
         }
         return itens.back();
     }
@@ -42,9 +39,7 @@ public:
         return itens.empty();
     }
 
-    size_t size() const {
+    std::size_t size() const {
         return itens.size();
     }
 };
-
-#endif

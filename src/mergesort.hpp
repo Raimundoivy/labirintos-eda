@@ -1,15 +1,11 @@
-#ifndef MERGESORT_HPP
-#define MERGESORT_HPP
+#pragma once
 
 #include <algorithm>
-#include <cstddef>
 #include <functional>
 #include <vector>
 
-using namespace std;
-
-template <typename T, typename Compare = less<T>>
-void mergesort(vector<T>& v, int lo, int hi, Compare comp = Compare{}) {
+template <typename T, typename Compare = std::less<T>>
+void mergesort(std::vector<T>& v, int lo, int hi, Compare comp = Compare{}) {
     if (hi <= lo) {
         return;
     }
@@ -18,8 +14,8 @@ void mergesort(vector<T>& v, int lo, int hi, Compare comp = Compare{}) {
     mergesort(v, lo, meio, comp);
     mergesort(v, meio + 1, hi, comp);
 
-    vector<T> aux;
-    aux.reserve(static_cast<size_t>(hi - lo + 1));
+    std::vector<T> aux;
+    aux.reserve(hi - lo + 1);
 
     int i = lo;
     int j = meio + 1;
@@ -40,14 +36,12 @@ void mergesort(vector<T>& v, int lo, int hi, Compare comp = Compare{}) {
         aux.push_back(v[j++]);
     }
 
-    copy(aux.begin(), aux.end(), v.begin() + lo);
+    std::copy(aux.begin(), aux.end(), v.begin() + lo);
 }
 
-template <typename T, typename Compare = less<T>>
-void mergesort(vector<T>& v, Compare comp = Compare{}) {
+template <typename T, typename Compare = std::less<T>>
+void mergesort(std::vector<T>& v, Compare comp = Compare{}) {
     if (!v.empty()) {
-        mergesort(v, 0, static_cast<int>(v.size()) - 1, comp);
+        mergesort(v, 0, v.size() - 1, comp);
     }
 }
-
-#endif
