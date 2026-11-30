@@ -44,8 +44,6 @@ std::vector<int> caminhoAte(const Bfs& b, int destino) {
     return caminho;
 }
 
-// Distância em número de passos:
-// SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011. p. 559.
 // Complexidade: O(L * C) de tempo.
 int maisDistante(const Bfs& b) {
     return std::max_element(b.dist.begin(), b.dist.end()) - b.dist.begin();
