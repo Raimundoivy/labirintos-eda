@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <utility>
 #include <vector>
 
 namespace detalhe {
@@ -24,18 +25,18 @@ void mergesort(std::vector<T>& v, std::vector<T>& aux, int lo, int hi, Compare c
 
     while (i <= meio && j <= hi) {
         if (!comp(aux[j], aux[i])) {
-            v[k++] = aux[i++];
+            v[k++] = std::move(aux[i++]);
         } else {
-            v[k++] = aux[j++];
+            v[k++] = std::move(aux[j++]);
         }
     }
 
     while (i <= meio) {
-        v[k++] = aux[i++];
+        v[k++] = std::move(aux[i++]);
     }
 
     while (j <= hi) {
-        v[k++] = aux[j++];
+        v[k++] = std::move(aux[j++]);
     }
 }
 
