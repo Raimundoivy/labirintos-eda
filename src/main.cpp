@@ -40,7 +40,6 @@ void carregar(std::optional<Labirinto>& lab) {
     }
     try {
         lab = carregarLabirinto(caminho);
-        imprimir(std::cout, desenhar(*lab));
     } catch (const ErroArquivo& e) {
         std::cout << "arquivo recusado: " << e.what() << '\n';
     }
@@ -79,7 +78,6 @@ void gerarPorDfs(std::optional<Labirinto>& lab) {
         versao = 'i';
     }
     lab = versao == 'r' ? gerarDfsRecursiva(L, C, semente) : gerarDfsIterativa(L, C, semente);
-    imprimir(std::cout, desenhar(*lab));
 }
 
 void verificarPerfeito(const Labirinto& lab) {
@@ -94,10 +92,6 @@ void verificarPerfeito(const Labirinto& lab) {
             mostrarCelula(lab.grafo, v);
         }
         std::cout << '\n';
-        Marcas marcas;
-        marcas.caminho = r.ciclo;
-        marcas.caminho.push_back(r.ciclo.front());
-        imprimir(std::cout, desenhar(lab, marcas));
     }
     if (r.inalcancavel != -1) {
         std::cout << "> célula inalcançável:";
@@ -123,7 +117,6 @@ void saidaMaisDistante(Labirinto& lab) {
     std::cout << "> S foi para";
     mostrarCelula(lab.grafo, lab.saida);
     std::cout << ", a " << b.dist[lab.saida] << " passos de E\n";
-    imprimir(std::cout, desenhar(lab));
 }
 
 }
