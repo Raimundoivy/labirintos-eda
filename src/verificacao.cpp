@@ -2,8 +2,6 @@
 
 #include "pilha.hpp"
 
-// Labirinto perfeito como árvore, conexa e sem ciclo:
-// SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011. p. 520.
 // Ciclo pela aresta de retorno e pelos pais:
 // DROZDEK, Adam. Data structures and algorithms in C++. 4. ed. Boston: Cengage Learning, 2013. p. 408.
 // Invariante do laço: a pilha guarda o caminho de pais da entrada até o topo,
