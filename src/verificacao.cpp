@@ -12,8 +12,8 @@
 Verificacao verificar(const Labirinto& lab) {
     const Grafo& g = lab.grafo;
     std::vector<int> pred(g.numVertices(), -1);
-    std::vector<char> visitado(g.numVertices(), 0);
-    std::vector<unsigned char> proximo(g.numVertices(), 0);
+    std::vector<char> visitado(g.numVertices());
+    std::vector<unsigned char> proximo(g.numVertices());
     Verificacao r;
     Pilha<int> pilha;
     visitado[lab.entrada] = 1;

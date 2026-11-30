@@ -25,6 +25,8 @@ int naoVisitados(const Grafo& g, int v, const std::vector<char>& visitado, int c
     return n;
 }
 
+// Geração por DFS com volta atrás no beco:
+// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 607.
 // Invariante do laço: as células visitadas e as passagens abertas formam uma árvore.
 void visitar(Grafo& g, int v, std::vector<char>& visitado, std::mt19937& gerador) {
     visitado[v] = 1;
@@ -39,12 +41,10 @@ void visitar(Grafo& g, int v, std::vector<char>& visitado, std::mt19937& gerador
 
 }
 
-// Geração por DFS com volta atrás no beco:
-// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 607.
 // Complexidade: O(L * C) de tempo, e a recursão chega a L * C chamadas.
 Labirinto gerarDfsRecursiva(int linhas, int colunas, unsigned semente) {
     Labirinto lab(linhas, colunas);
-    std::vector<char> visitado(lab.grafo.numVertices(), 0);
+    std::vector<char> visitado(lab.grafo.numVertices());
     std::mt19937 gerador(semente);
     visitar(lab.grafo, lab.entrada, visitado, gerador);
     return lab;
@@ -58,7 +58,7 @@ Labirinto gerarDfsRecursiva(int linhas, int colunas, unsigned semente) {
 Labirinto gerarDfsIterativa(int linhas, int colunas, unsigned semente) {
     Labirinto lab(linhas, colunas);
     Grafo& g = lab.grafo;
-    std::vector<char> visitado(g.numVertices(), 0);
+    std::vector<char> visitado(g.numVertices());
     std::mt19937 gerador(semente);
     Pilha<int> pilha;
     visitado[lab.entrada] = 1;
