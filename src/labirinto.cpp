@@ -30,8 +30,6 @@ std::string naColuna(int c) {
     return " na coluna " + std::to_string(c + 1);
 }
 
-// Contas em long long contra o estouro de L * C:
-// WEISS, Mark Allen. Data structures and algorithm analysis in C++. 4. ed. Boston: Pearson, 2014. p. 232.
 // Passagem como aresta:
 // SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011. p. 530.
 // Invariante do laço da grade: as linhas 0 a r-1 estão validadas,
