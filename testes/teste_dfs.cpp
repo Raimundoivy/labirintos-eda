@@ -1,10 +1,8 @@
 #include "geracao_dfs.hpp"
-#include "labirinto.hpp"
 #include "verificacao.hpp"
 
 #include <cassert>
 #include <iostream>
-#include <vector>
 
 namespace {
 
