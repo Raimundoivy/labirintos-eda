@@ -5,6 +5,7 @@
 #include "verificacao.hpp"
 
 #include <iostream>
+#include <limits>
 #include <optional>
 
 namespace {
@@ -23,8 +24,15 @@ const char* const MENU =
 template <typename T>
 bool ler(const char* pergunta, T& valor) {
     std::cout << pergunta;
-    std::cin >> valor;
-    return !std::cin.fail();
+    if (std::cin >> valor) {
+        return true;
+    }
+    if (!std::cin.eof()) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "valor inválido\n";
+    }
+    return false;
 }
 
 void mostrarCelula(const Grafo& g, int v) {
@@ -127,7 +135,13 @@ void saidaMaisDistante(Labirinto& lab) {
 int main() {
     std::optional<Labirinto> lab;
     int opcao = 0;
-    while (ler(MENU, opcao) && opcao != 0) {
+    while (!std::cin.eof()) {
+        if (!ler(MENU, opcao)) {
+            continue;
+        }
+        if (opcao == 0) {
+            break;
+        }
         if (opcao == 1) {
             carregar(lab);
         } else if (opcao == 4) {
