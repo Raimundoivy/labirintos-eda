@@ -3,8 +3,6 @@
 #include "labirinto.hpp"
 
 #include <iosfwd>
-#include <string>
-#include <vector>
 
 struct Marcas {
     std::vector<int> caminho;
