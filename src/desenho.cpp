@@ -2,18 +2,6 @@
 
 #include <ostream>
 
-namespace {
-
-char& celula(std::vector<std::string>& grade, const Grafo& g, int v) {
-    return grade[2 * g.linha(v) + 1][2 * g.coluna(v) + 1];
-}
-
-char& passagem(std::vector<std::string>& grade, const Grafo& g, int u, int v) {
-    return grade[g.linha(u) + g.linha(v) + 1][g.coluna(u) + g.coluna(v) + 1];
-}
-
-}
-
 // Invariante do laço principal: as células dos vértices 0 a v-1 estão abertas,
 // e as arestas desses vértices já abriram as suas passagens.
 // Complexidade: Θ(L * C) de tempo e de espaço.
@@ -28,25 +16,7 @@ std::vector<std::string> desenhar(const Labirinto& lab, const Marcas& marcas) {
         }
     }
 
-    for (std::size_t k = 0; k < marcas.caminho.size(); ++k) {
-        celula(grade, g, marcas.caminho[k]) = simbolo::CAMINHO;
-        if (k > 0) {
-            passagem(grade, g, marcas.caminho[k - 1], marcas.caminho[k]) = simbolo::CAMINHO;
-        }
-    }
-    for (int v : marcas.itens) {
-        celula(grade, g, v) = simbolo::ITEM;
-    }
-    for (int v : marcas.moedas) {
-        celula(grade, g, v) = simbolo::MOEDA;
-    }
-
-    if (lab.entrada == lab.saida) {
-        celula(grade, g, lab.entrada) = simbolo::ENTRADA_E_SAIDA;
-    } else {
-        celula(grade, g, lab.entrada) = simbolo::ENTRADA;
-        celula(grade, g, lab.saida) = simbolo::SAIDA;
-    }
+    marcar(grade, lab, marcas);
     return grade;
 }
 
