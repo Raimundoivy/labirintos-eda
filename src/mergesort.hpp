@@ -2,46 +2,50 @@
 
 #include <algorithm>
 #include <functional>
+#include <utility>
 #include <vector>
 
-template <typename T, typename Compare = std::less<T>>
-void mergesort(std::vector<T>& v, int lo, int hi, Compare comp = Compare{}) {
+namespace detalhe {
+
+template <typename T, typename Compare>
+void mergesort(std::vector<T>& v, std::vector<T>& aux, int lo, int hi, Compare comp) {
     if (hi <= lo) {
         return;
     }
 
     int meio = lo + (hi - lo) / 2;
-    mergesort(v, lo, meio, comp);
-    mergesort(v, meio + 1, hi, comp);
+    mergesort(v, aux, lo, meio, comp);
+    mergesort(v, aux, meio + 1, hi, comp);
 
-    std::vector<T> aux;
-    aux.reserve(hi - lo + 1);
+    std::move(v.begin() + lo, v.begin() + hi + 1, aux.begin() + lo);
 
     int i = lo;
     int j = meio + 1;
+    int k = lo;
 
     while (i <= meio && j <= hi) {
-        if (!comp(v[j], v[i])) {
-            aux.push_back(v[i++]);
+        if (!comp(aux[j], aux[i])) {
+            v[k++] = std::move(aux[i++]);
         } else {
-            aux.push_back(v[j++]);
+            v[k++] = std::move(aux[j++]);
         }
     }
 
     while (i <= meio) {
-        aux.push_back(v[i++]);
+        v[k++] = std::move(aux[i++]);
     }
 
     while (j <= hi) {
-        aux.push_back(v[j++]);
+        v[k++] = std::move(aux[j++]);
     }
+}
 
-    std::copy(aux.begin(), aux.end(), v.begin() + lo);
 }
 
 template <typename T, typename Compare = std::less<T>>
 void mergesort(std::vector<T>& v, Compare comp = Compare{}) {
     if (!v.empty()) {
-        mergesort(v, 0, v.size() - 1, comp);
+        std::vector<T> aux(v.size());
+        detalhe::mergesort(v, aux, 0, v.size() - 1, comp);
     }
 }

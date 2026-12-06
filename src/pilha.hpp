@@ -28,13 +28,6 @@ public:
         return itens.back();
     }
 
-    const T& top() const {
-        if (empty()) {
-            throw std::out_of_range("Pilha vazia");
-        }
-        return itens.back();
-    }
-
     bool empty() const {
         return itens.empty();
     }
