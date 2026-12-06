@@ -1,4 +1,6 @@
-#include "terminal.hpp"
+#define main programa
+#include "main.cpp"
+#undef main
 
 #include <cassert>
 
@@ -65,6 +67,17 @@ void testaConfirmar() {
     }
 }
 
+void testaMenu() {
+    digitar("abc\n9\n6\n4\n3\n4\n42\nr\n6\n0\n");
+    saida.str("");
+    programa();
+    const std::string tela = saida.str();
+    assert(tela.find("valor inválido") != std::string::npos);
+    assert(tela.find("opção inválida") != std::string::npos);
+    assert(tela.find("carregue ou gere um labirinto antes") != std::string::npos);
+    assert(tela.find("Caminho mais curto E -> S:") != std::string::npos);
+}
+
 }
 
 int main() {
@@ -74,8 +87,9 @@ int main() {
     testaLinhaSeguinte();
     testaParametros();
     testaConfirmar();
+    testaMenu();
     std::cin.rdbuf(teclado);
     std::cout.rdbuf(tela);
-    std::cout << "teste_terminal: ok\n";
+    std::cout << "teste_menu: ok\n";
     return 0;
 }

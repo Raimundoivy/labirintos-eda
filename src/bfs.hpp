@@ -8,3 +8,6 @@ struct Bfs {
 };
 
 Bfs bfs(const Labirinto& lab);
+
+std::vector<int> caminhoAte(const Bfs& b, int destino);
+int maisDistante(const Bfs& b);

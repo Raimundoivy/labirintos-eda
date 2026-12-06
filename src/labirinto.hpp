@@ -2,7 +2,13 @@
 
 #include "grafo.hpp"
 
+#include <stdexcept>
 #include <string>
+
+class ErroArquivo : public std::runtime_error {
+public:
+    ErroArquivo(int linha, const std::string& motivo);
+};
 
 namespace simbolo {
 constexpr char PAREDE = '#';
