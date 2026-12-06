@@ -29,7 +29,7 @@ bool Grafo::temAresta(int u, int v) const {
 // CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022. p. 551.
 // Complexidade: O(grau(u)).
 void Grafo::inserirAresta(int u, int v) {
-    if (!adjacentesNaGrade(u, v) || temAresta(u, v)) {
+    if (!adjacentesNaGrade(u, v) || posicao(u, v) != -1) {
         return;
     }
     adj_[bloco(u) + grau_[u]] = v;

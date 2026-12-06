@@ -2,7 +2,7 @@
 
 #include "pilha.hpp"
 
-// Ciclo pela aresta de retorno e pelos pais:
+// Aresta de retorno e vetor de pais na DFS:
 // DROZDEK, Adam. Data structures and algorithms in C++. 4. ed. Boston: Cengage Learning, 2013. p. 408.
 // Invariante do laço: a pilha guarda o caminho de pais da origem até o topo,
 // e pred[w] é o pai de cada célula visitada w.
