@@ -2,12 +2,6 @@
 
 #include <vector>
 
-// Lista de adjacência numa tabela:
-// DROZDEK, Adam. Data structures and algorithms in C++. 4. ed. Boston: Cengage Learning, 2013. p. 393.
-// Vértice i * C + j, na ordem por linhas:
-// CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022. p. 253.
-// Construtor sem arestas e inserirAresta:
-// SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011. p. 522.
 class Grafo {
 public:
     static constexpr long long MAX_VERTICES = 4'000'000;
@@ -19,6 +13,8 @@ public:
         const int* end() const { return fim; }
     };
 
+    // Construtor sem arestas e inserirAresta:
+    // SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011. p. 522.
     Grafo(int numLinhas, int numColunas);
 
     int linhas() const { return linhas_; }
@@ -26,6 +22,8 @@ public:
     int numVertices() const { return linhas_ * colunas_; }
     int numArestas() const { return arestas_; }
 
+    // Vértice i * C + j, na ordem por linhas:
+    // CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022. p. 253.
     int vertice(int i, int j) const { return i * colunas_ + j; }
     int linha(int v) const { return v / colunas_; }
     int coluna(int v) const { return v % colunas_; }
@@ -42,6 +40,8 @@ private:
     int linhas_;
     int colunas_;
     int arestas_ = 0;
+    // Lista de adjacência numa tabela:
+    // DROZDEK, Adam. Data structures and algorithms in C++. 4. ed. Boston: Cengage Learning, 2013. p. 393.
     std::vector<int> adj_;
     std::vector<unsigned char> grau_;
 

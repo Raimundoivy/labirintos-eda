@@ -1,6 +1,5 @@
 #include "desenho.hpp"
 #include "erro_arquivo.hpp"
-#include "labirinto.hpp"
 
 #include <iostream>
 

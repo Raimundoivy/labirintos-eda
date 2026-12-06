@@ -1,7 +1,3 @@
-# Compilação separada e ligação:
-# GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 47.
-# Recompilação só do que mudou e build com um comando:
-# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016. p. 742.
 CXX      = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -O2
 CPPFLAGS = -Isrc -MMD -MP
@@ -16,8 +12,12 @@ TESTES      = $(patsubst testes/%.cpp,build/testes/%,$(wildcard testes/teste_*.c
 .PHONY: all test gerador dados bench clean
 .SECONDARY:
 
+# Build com um comando:
+# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016. p. 741.
 all: $(PROGRAMA)
 
+# Compilação separada e ligação:
+# GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 47.
 $(PROGRAMA): $(OBJ)/src/main.o $(OBJ_MODULOS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
@@ -38,4 +38,6 @@ gerador dados bench:
 clean:
 	rm -rf build $(PROGRAMA)
 
+# Recompilação só do que mudou:
+# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016. p. 741.
 -include $(wildcard $(OBJ)/src/*.d $(OBJ)/testes/*.d)

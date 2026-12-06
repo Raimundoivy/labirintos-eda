@@ -1,22 +1,14 @@
 #include "desenho.hpp"
-#include "labirinto.hpp"
 
 #include <cassert>
 #include <iostream>
-#include <string>
-#include <vector>
 
 namespace {
 
 using Desenho = std::vector<std::string>;
 
 Labirinto exemplo3x3() {
-    Labirinto lab(3, 3);
-    const int arestas[][2] = {{0, 1}, {1, 2}, {2, 5}, {3, 4}, {3, 6}, {5, 8}, {6, 7}, {7, 8}};
-    for (const auto& a : arestas) {
-        lab.grafo.inserirAresta(a[0], a[1]);
-    }
-    return lab;
+    return carregarLabirinto("dados/exemplo_3x3.txt");
 }
 
 void testaExemplo3x3() {
