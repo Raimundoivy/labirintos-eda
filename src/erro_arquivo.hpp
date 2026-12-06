@@ -7,3 +7,5 @@ class ErroArquivo : public std::runtime_error {
 public:
     ErroArquivo(int linha, const std::string& motivo);
 };
+
+std::string naColuna(int c);

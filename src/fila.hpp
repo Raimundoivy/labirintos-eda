@@ -26,6 +26,12 @@ private:
         fim = qtd;
     }
 
+    void exigirItem() const {
+        if (empty()) {
+            throw std::out_of_range("Fila vazia");
+        }
+    }
+
 public:
     void enqueue(const T& valor) {
         if (qtd == itens.size()) {
@@ -37,17 +43,13 @@ public:
     }
 
     void dequeue() {
-        if (empty()) {
-            throw std::out_of_range("Fila vazia");
-        }
+        exigirItem();
         inicio = (inicio + 1) % itens.size();
         --qtd;
     }
 
     T& front() {
-        if (empty()) {
-            throw std::out_of_range("Fila vazia");
-        }
+        exigirItem();
         return itens[inicio];
     }
 
