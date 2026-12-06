@@ -1,5 +1,7 @@
 #include "terminal.hpp"
 
+#include "semente.hpp"
+
 bool confirmar(const char* pergunta) {
     char resposta = 0;
     return ler(pergunta, resposta) && resposta == 's';
@@ -13,7 +15,7 @@ bool lerParametros(long long& L, long long& C, unsigned& semente) {
         std::cout << "L e C precisam ser maiores que zero, com até " << MAX_VERTICES << " células\n";
         return false;
     }
-    return ler("semente: ", semente);
+    return lerSemente(semente);
 }
 
 void mostrarCelula(const Grafo& g, int v) {
