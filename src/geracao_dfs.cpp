@@ -1,38 +1,17 @@
 #include "geracao_dfs.hpp"
 
 #include "pilha.hpp"
-
-#include <random>
+#include "sorteio.hpp"
 
 namespace {
-
-int naoVisitados(const Grafo& g, int v, const std::vector<char>& visitado, int candidatos[]) {
-    const int C = g.colunas();
-    int n = 0;
-    if (g.linha(v) > 0 && !visitado[v - C]) {
-        candidatos[n++] = v - C;
-    }
-    if (g.linha(v) < g.linhas() - 1 && !visitado[v + C]) {
-        candidatos[n++] = v + C;
-    }
-    if (g.coluna(v) > 0 && !visitado[v - 1]) {
-        candidatos[n++] = v - 1;
-    }
-    if (g.coluna(v) < C - 1 && !visitado[v + 1]) {
-        candidatos[n++] = v + 1;
-    }
-    return n;
-}
 
 // Geração por DFS com volta atrás no beco:
 // GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 607.
 // Invariante do laço: as células visitadas e as passagens abertas formam uma árvore.
 void visitar(Grafo& g, int v, std::vector<char>& visitado, std::mt19937& gerador) {
     visitado[v] = 1;
-    int candidatos[4];
-    int n;
-    while ((n = naoVisitados(g, v, visitado, candidatos)) > 0) {
-        const int w = candidatos[gerador() % n];
+    int w;
+    while ((w = sortearNaoVisitada(g, v, visitado, gerador)) != -1) {
         g.inserirAresta(v, w);
         visitar(g, w, visitado, gerador);
     }
@@ -62,15 +41,13 @@ Labirinto gerarDfsIterativa(int linhas, int colunas, unsigned semente) {
     Pilha<int> pilha;
     visitado[lab.entrada] = 1;
     pilha.push(lab.entrada);
-    int candidatos[4];
     while (!pilha.empty()) {
         const int v = pilha.top();
-        const int n = naoVisitados(g, v, visitado, candidatos);
-        if (n == 0) {
+        const int w = sortearNaoVisitada(g, v, visitado, gerador);
+        if (w == -1) {
             pilha.pop();
             continue;
         }
-        const int w = candidatos[gerador() % n];
         g.inserirAresta(v, w);
         visitado[w] = 1;
         pilha.push(w);

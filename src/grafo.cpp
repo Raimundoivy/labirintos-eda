@@ -1,32 +1,28 @@
 #include "grafo.hpp"
 
-#include <cstdlib>
-
 // Complexidade: Θ(L * C) de tempo e de espaço.
-Grafo::Grafo(int numLinhas, int numColunas) : linhas_(numLinhas), colunas_(numColunas) {
+Grafo::Grafo(int numLinhas, int numColunas) : Grade(numLinhas, numColunas) {
     adj_.resize(numVertices() * GRAU_MAXIMO);
     grau_.resize(numVertices());
-}
-
-bool Grafo::adjacentesNaGrade(int u, int v) const {
-    if (!valido(u) || !valido(v)) {
-        return false;
-    }
-    return std::abs(linha(u) - linha(v)) + std::abs(coluna(u) - coluna(v)) == 1;
 }
 
 // Busca de v na lista de u:
 // CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022. p. 551.
 // Invariante do laço: v não está nas posições 0 a k-1 do bloco de u.
 // Complexidade: O(grau(u)).
-bool Grafo::temAresta(int u, int v) const {
+int Grafo::posicao(int u, int v) const {
     const int inicio = bloco(u);
     for (int k = 0; k < grau_[u]; ++k) {
         if (adj_[inicio + k] == v) {
-            return true;
+            return k;
         }
     }
-    return false;
+    return -1;
+}
+
+// Complexidade: O(grau(u)).
+bool Grafo::temAresta(int u, int v) const {
+    return adjacentesNaGrade(u, v) && posicao(u, v) != -1;
 }
 
 // Aresta nas listas de u e de v:
@@ -43,27 +39,21 @@ void Grafo::inserirAresta(int u, int v) {
     ++arestas_;
 }
 
-// Invariante do laço: v não está nas posições 0 a k-1 do bloco de u.
 // Complexidade: O(grau(u)).
-bool Grafo::retirarDoBloco(int u, int v) {
-    const int inicio = bloco(u);
-    const int ultimo = grau_[u] - 1;
-    for (int k = 0; k <= ultimo; ++k) {
-        if (adj_[inicio + k] == v) {
-            adj_[inicio + k] = adj_[inicio + ultimo];
-            --grau_[u];
-            return true;
-        }
-    }
-    return false;
+void Grafo::retirarDoBloco(int u, int v) {
+    const int k = posicao(u, v);
+    --grau_[u];
+    adj_[bloco(u) + k] = adj_[bloco(u) + grau_[u]];
 }
 
 // Complexidade: O(grau(u) + grau(v)).
 void Grafo::removerAresta(int u, int v) {
-    if (valido(u) && valido(v) && retirarDoBloco(u, v)) {
-        retirarDoBloco(v, u);
-        --arestas_;
+    if (!temAresta(u, v)) {
+        return;
     }
+    retirarDoBloco(u, v);
+    retirarDoBloco(v, u);
+    --arestas_;
 }
 
 Grafo::Vizinhos Grafo::vizinhos(int v) const {

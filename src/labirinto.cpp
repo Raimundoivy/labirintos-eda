@@ -49,11 +49,8 @@ Labirinto lerLabirinto(std::istream& arquivo) {
     if (cabecalho >> resto) {
         throw ErroArquivo(1, "texto a mais no cabeçalho: " + resto);
     }
-    if (L < 1 || C < 1) {
-        throw ErroArquivo(1, "L e C precisam ser maiores que zero");
-    }
-    if (L > Grafo::MAX_VERTICES || C > Grafo::MAX_VERTICES || L * C > Grafo::MAX_VERTICES) {
-        throw ErroArquivo(1, "o labirinto tem mais de " + std::to_string(Grafo::MAX_VERTICES) + " células");
+    if (!dimensoesValidas(L, C)) {
+        throw ErroArquivo(1, "L e C precisam ser maiores que zero, com até " + std::to_string(MAX_VERTICES) + " células");
     }
 
     Labirinto lab(L, C);
