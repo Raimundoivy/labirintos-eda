@@ -1,8 +1,14 @@
 #pragma once
 
-#include "marcas.hpp"
+#include "labirinto.hpp"
 
 #include <iosfwd>
+
+struct Marcas {
+    std::vector<int> caminho;
+    std::vector<int> moedas;
+    std::vector<int> itens;
+};
 
 inline char& celula(std::vector<std::string>& grade, const Grafo& g, int v) {
     return grade[2 * g.linha(v) + 1][2 * g.coluna(v) + 1];

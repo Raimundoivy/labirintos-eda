@@ -1,5 +1,4 @@
-#include "caminho.hpp"
-
+#include "bfs.hpp"
 #include <cassert>
 #include <iostream>
 

@@ -1,4 +1,3 @@
-#include "erro_arquivo.hpp"
 #include "labirinto.hpp"
 
 #include <cassert>

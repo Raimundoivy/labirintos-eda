@@ -1,9 +1,24 @@
 #include "geracao_dfs.hpp"
-
 #include "pilha.hpp"
-#include "sorteio.hpp"
+
+#include <random>
 
 namespace {
+
+int sortearNaoVisitada(const Grafo& g, int v, const std::vector<char>& visitado, std::mt19937& gerador) {
+    int vizinhas[4];
+    const int k = g.vizinhasNaGrade(v, vizinhas);
+    int n = 0;
+    for (int i = 0; i < k; ++i) {
+        if (!visitado[vizinhas[i]]) {
+            vizinhas[n++] = vizinhas[i];
+        }
+    }
+    if (n == 0) {
+        return -1;
+    }
+    return vizinhas[gerador() % n];
+}
 
 // Geração por DFS com volta atrás no beco:
 // GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 607.

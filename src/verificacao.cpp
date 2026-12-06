@@ -1,8 +1,51 @@
 #include "verificacao.hpp"
-
-#include "percurso_dfs.hpp"
+#include "pilha.hpp"
 
 namespace {
+
+struct PercursoDfs {
+    std::vector<int> pred;
+    std::vector<char> visitado;
+    int retornoDe = -1;
+    int retornoPara = -1;
+};
+
+// Aresta de retorno e vetor de pais na DFS:
+// DROZDEK, Adam. Data structures and algorithms in C++. 4. ed. Boston: Cengage Learning, 2013. p. 408.
+void visitar(PercursoDfs& p, Pilha<int>& pilha, int v, int w) {
+    if (!p.visitado[w]) {
+        p.visitado[w] = 1;
+        p.pred[w] = v;
+        pilha.push(w);
+        return;
+    }
+    if (w != p.pred[v] && p.retornoDe == -1) {
+        p.retornoDe = v;
+        p.retornoPara = w;
+    }
+}
+
+// Invariante do laço: a pilha guarda o caminho de pais da origem até o topo,
+// e pred[w] é o pai de cada célula visitada w.
+// Complexidade: O(L * C) de tempo e de espaço.
+PercursoDfs percorrerDfs(const Grafo& g, int origem) {
+    PercursoDfs p{std::vector<int>(g.numVertices(), -1), std::vector<char>(g.numVertices())};
+    std::vector<unsigned char> proximo(g.numVertices());
+    Pilha<int> pilha;
+    p.visitado[origem] = 1;
+    pilha.push(origem);
+    while (!pilha.empty()) {
+        const int v = pilha.top();
+        if (proximo[v] == g.grau(v)) {
+            pilha.pop();
+            continue;
+        }
+        const int w = g.vizinhos(v).begin()[proximo[v]];
+        ++proximo[v];
+        visitar(p, pilha, v, w);
+    }
+    return p;
+}
 
 std::vector<int> cicloPelosPais(const PercursoDfs& p) {
     std::vector<int> ciclo;
