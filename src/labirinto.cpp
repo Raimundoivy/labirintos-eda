@@ -44,10 +44,6 @@ struct EntradaESaida {
 
 enum Posicao : unsigned char { NA_BORDA, NO_CANTO, NA_CELULA, NA_PASSAGEM };
 
-Posicao posicaoNaGrade(int r, int c, int altura, int largura);
-bool aceita(Posicao p, char ch);
-std::string motivo(Posicao p, char ch);
-
 class LeitorDeSimbolos {
 public:
     explicit LeitorDeSimbolos(Grafo& g) : g_(g) {}
@@ -61,10 +57,6 @@ private:
     Grafo& g_;
     EntradaESaida marcas_;
 };
-
-Labirinto lerCabecalho(Linhas& linhas);
-
-void lerGrade(Linhas& linhas, LeitorDeSimbolos& simbolos);
 
 std::string naColuna(int c) {
     return " na coluna " + std::to_string(c + 1);
