@@ -16,10 +16,9 @@ std::string lerTexto(const std::string& caminho) {
     return texto.str();
 }
 
-void testaSalvaSemDiferenca() {
-    const std::string copia = "build/testes/copia_3x3.txt";
-    salvarLabirinto(copia, carregarLabirinto(EXEMPLO));
-    assert(lerTexto(copia) == lerTexto(EXEMPLO));
+void testaSalvaSemDiferenca(const std::string& original, const std::string& copia) {
+    salvarLabirinto(copia, carregarLabirinto(original));
+    assert(lerTexto(copia) == lerTexto(original));
 }
 
 void testaVariante(const std::string& nome, const std::string& texto) {
@@ -61,13 +60,15 @@ void testaMalformados() {
     assert(erroDe("dados/malformados/entrada_repetida.txt") == "linha 5: segunda entrada E na coluna 2");
     assert(erroDe("dados/malformados/caractere_invalido.txt") == "linha 3: caractere inválido 'X' na coluna 3");
     assert(erroDe("dados/malformados/dimensoes_diferentes.txt") == "linha 2: a linha tem 7 caracteres, e o cabeçalho pede 9");
+    assert(erroDe("dados/malformados/arroba.txt") == "linha 7: caractere inválido '@' na coluna 5");
     assert(erroDe("dados/malformados/borda_sem_parede.txt") == "linha 5: borda sem '#' na coluna 1");
 }
 
 }
 
 int main() {
-    testaSalvaSemDiferenca();
+    testaSalvaSemDiferenca(EXEMPLO, "build/testes/copia_3x3.txt");
+    testaSalvaSemDiferenca("dados/limites/1x1.txt", "build/testes/copia_1x1.txt");
     testaMalformados();
     testaFinsDeLinha();
     std::cout << "teste_labirinto: ok\n";

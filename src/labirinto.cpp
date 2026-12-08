@@ -96,10 +96,10 @@ void guardar(int& destino, int v, int numLinha, int c, const char* motivo) {
 }
 
 void EntradaESaida::marcar(char ch, int v, int numLinha, int c) {
-    if (ch == simbolo::ENTRADA || ch == simbolo::ENTRADA_E_SAIDA) {
+    if (ch == simbolo::ENTRADA) {
         guardar(entrada, v, numLinha, c, "segunda entrada E");
     }
-    if (ch == simbolo::SAIDA || ch == simbolo::ENTRADA_E_SAIDA) {
+    if (ch == simbolo::SAIDA) {
         guardar(saida, v, numLinha, c, "segunda saída S");
     }
 }
@@ -107,13 +107,12 @@ void EntradaESaida::marcar(char ch, int v, int numLinha, int c) {
 const Posicao POSICOES[2][2] = {{NO_CANTO, NA_PASSAGEM}, {NA_PASSAGEM, NA_CELULA}};
 
 const char PAREDES[] = {simbolo::PAREDE, '\0'};
-const char CELULAS[] = {simbolo::PASSAGEM, simbolo::ENTRADA, simbolo::SAIDA, simbolo::ENTRADA_E_SAIDA, '\0'};
+const char CELULAS[] = {simbolo::PASSAGEM, simbolo::ENTRADA, simbolo::SAIDA, '\0'};
 const char PASSAGENS[] = {simbolo::PAREDE, simbolo::PASSAGEM, '\0'};
 const char* const PERMITIDOS[] = {PAREDES, PASSAGENS, CELULAS, PASSAGENS};
 
 bool simboloDaGrade(char c) {
-    return c == simbolo::PAREDE || c == simbolo::PASSAGEM || c == simbolo::ENTRADA ||
-           c == simbolo::SAIDA || c == simbolo::ENTRADA_E_SAIDA;
+    return c == simbolo::PAREDE || c == simbolo::PASSAGEM || c == simbolo::ENTRADA || c == simbolo::SAIDA;
 }
 
 Posicao posicaoNaGrade(int r, int c, int altura, int largura) {
