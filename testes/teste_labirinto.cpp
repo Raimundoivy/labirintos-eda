@@ -22,6 +22,29 @@ void testaSalvaSemDiferenca() {
     assert(lerTexto(copia) == lerTexto(EXEMPLO));
 }
 
+void testaVariante(const std::string& nome, const std::string& texto) {
+    const std::string caminho = "build/testes/" + nome;
+    std::ofstream(caminho) << texto;
+    const Labirinto lab = carregarLabirinto(caminho);
+    const Labirinto exemplo = carregarLabirinto(EXEMPLO);
+    assert(lab.grafo.numArestas() == exemplo.grafo.numArestas());
+    assert(lab.entrada == exemplo.entrada && lab.saida == exemplo.saida);
+}
+
+std::string trocar(std::string texto, const std::string& de, const std::string& para) {
+    for (std::size_t i = texto.find(de); i != std::string::npos; i = texto.find(de, i + para.size())) {
+        texto.replace(i, de.size(), para);
+    }
+    return texto;
+}
+
+void testaFinsDeLinha() {
+    const std::string texto = lerTexto(EXEMPLO);
+    testaVariante("crlf_3x3.txt", trocar(texto, "\n", "\r\n"));
+    testaVariante("espacos_3x3.txt", trocar(texto, "\n", "  \n"));
+    testaVariante("bom_3x3.txt", "\xEF\xBB\xBF" + texto);
+}
+
 std::string erroDe(const std::string& caminho) {
     try {
         carregarLabirinto(caminho);
@@ -38,7 +61,7 @@ void testaMalformados() {
     assert(erroDe("dados/malformados/entrada_repetida.txt") == "linha 5: segunda entrada E na coluna 2");
     assert(erroDe("dados/malformados/caractere_invalido.txt") == "linha 3: caractere inválido 'X' na coluna 3");
     assert(erroDe("dados/malformados/dimensoes_diferentes.txt") == "linha 2: a linha tem 7 caracteres, e o cabeçalho pede 9");
-    assert(erroDe("dados/malformados/canto_sem_parede.txt") == "linha 4: canto entre células sem '#' na coluna 3");
+    assert(erroDe("dados/malformados/borda_sem_parede.txt") == "linha 5: borda sem '#' na coluna 1");
 }
 
 }
@@ -46,6 +69,7 @@ void testaMalformados() {
 int main() {
     testaSalvaSemDiferenca();
     testaMalformados();
+    testaFinsDeLinha();
     std::cout << "teste_labirinto: ok\n";
     return 0;
 }
