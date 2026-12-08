@@ -16,10 +16,12 @@ private:
     }
 
 public:
+    // Complexidade: O(1) amortizado, pelo push_back do vector.
     void push(const T& valor) {
         itens.push_back(valor);
     }
 
+    // Complexidade: O(1).
     void pop() {
         exigirItem();
         itens.pop_back();

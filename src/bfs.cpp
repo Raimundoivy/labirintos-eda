@@ -30,6 +30,7 @@ Bfs bfs(const Labirinto& lab) {
 
 // Caminho pelo vetor de pais:
 // SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011. p. 535.
+// Invariante do laço: caminho tem as células de destino até v, sem v, na ordem inversa.
 // Complexidade: O(L * C) de tempo.
 std::vector<int> caminhoAte(const Bfs& b, int destino) {
     std::vector<int> caminho;

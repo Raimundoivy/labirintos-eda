@@ -13,6 +13,8 @@ private:
     std::size_t fim = 0;
     std::size_t qtd = 0;
 
+    // Invariante do laço: novo[0..i-1] tem os i primeiros itens da fila, na ordem de saída.
+    // Complexidade: Θ(qtd) de tempo.
     void crescer() {
         std::size_t nova_cap = itens.empty() ? 8 : itens.size() * 2;
         std::vector<T> novo(nova_cap);
@@ -33,6 +35,7 @@ private:
     }
 
 public:
+    // Complexidade: O(1) amortizado, porque a capacidade dobra a cada crescer().
     void enqueue(const T& valor) {
         if (qtd == itens.size()) {
             crescer();
@@ -42,6 +45,7 @@ public:
         ++qtd;
     }
 
+    // Complexidade: O(1).
     void dequeue() {
         exigirItem();
         inicio = (inicio + 1) % itens.size();

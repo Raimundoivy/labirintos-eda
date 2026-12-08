@@ -47,6 +47,8 @@ PercursoDfs percorrerDfs(const Grafo& g, int origem) {
     return p;
 }
 
+// Invariante do laço: ciclo tem o caminho de pais de retornoDe até x, sem x.
+// Complexidade: O(L * C) de tempo.
 std::vector<int> cicloPelosPais(const PercursoDfs& p) {
     std::vector<int> ciclo;
     for (int x = p.retornoDe; x != p.retornoPara; x = p.pred[x]) {
@@ -56,6 +58,8 @@ std::vector<int> cicloPelosPais(const PercursoDfs& p) {
     return ciclo;
 }
 
+// Invariante do laço: as células 0 a v-1 foram visitadas.
+// Complexidade: O(L * C) de tempo.
 int primeiraInalcancavel(const std::vector<char>& visitado) {
     const int n = visitado.size();
     for (int v = 0; v < n; ++v) {
@@ -68,6 +72,7 @@ int primeiraInalcancavel(const std::vector<char>& visitado) {
 
 }
 
+// Perfeito quando a DFS da entrada não acha aresta de retorno e visita todas as células.
 // Complexidade: O(L * C) de tempo e de espaço.
 Verificacao verificar(const Labirinto& lab) {
     const PercursoDfs p = percorrerDfs(lab.grafo, lab.entrada);
