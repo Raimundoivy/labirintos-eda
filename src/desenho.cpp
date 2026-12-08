@@ -19,11 +19,8 @@ void marcar(std::vector<std::string>& grade, const Labirinto& lab, const Marcas&
     marcarCelulas(grade, g, marcas.itens, simbolo::ITEM);
     marcarCelulas(grade, g, marcas.moedas, simbolo::MOEDA);
 
-    celula(grade, g, lab.entrada) = simbolo::ENTRADA;
     celula(grade, g, lab.saida) = simbolo::SAIDA;
-    if (lab.entrada == lab.saida) {
-        celula(grade, g, lab.entrada) = simbolo::ENTRADA_E_SAIDA;
-    }
+    celula(grade, g, lab.entrada) = simbolo::ENTRADA;
 }
 
 }

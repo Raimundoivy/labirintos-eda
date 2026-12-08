@@ -154,7 +154,12 @@ void caminhoMaisCurto(std::optional<Labirinto>& lab) {
 
 void saidaMaisDistante(std::optional<Labirinto>& lab) {
     const Bfs b = bfs(*lab);
-    lab->saida = maisDistante(b);
+    const int destino = maisDistante(b);
+    if (destino == lab->entrada) {
+        std::cout << "> nenhuma célula além de E é alcançável\n";
+        return;
+    }
+    lab->saida = destino;
     std::cout << "> S foi para";
     mostrarCelula(lab->grafo, lab->saida);
     std::cout << ", a " << b.dist[lab->saida] << " passos de E\n";

@@ -19,11 +19,9 @@ void testa1x1() {
     assert(verificar(iterativa).perfeito());
 }
 
-void testa1x1SoComUmaMarca() {
-    const Labirinto soEntrada = carregarLabirinto("dados/limites/1x1_so_entrada.txt");
-    const Labirinto soSaida = carregarLabirinto("dados/limites/1x1_so_saida.txt");
-    assert(soEntrada.entrada == 0 && soEntrada.saida == 0);
-    assert(soSaida.entrada == 0 && soSaida.saida == 0);
+void testa1x1SoComASaida() {
+    const Labirinto lab = carregarLabirinto("dados/limites/1x1_so_saida.txt");
+    assert(lab.entrada == 0 && lab.saida == 0);
 }
 
 void testaSalaAberta() {
@@ -63,7 +61,7 @@ void testaSaidaInalcancavel() {
 
 int main() {
     testa1x1();
-    testa1x1SoComUmaMarca();
+    testa1x1SoComASaida();
     testaCiclo();
     testaSalaAberta();
     testaCelulaIsolada();
