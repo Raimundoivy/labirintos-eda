@@ -22,7 +22,9 @@ int sortearNaoVisitada(const Grafo& g, int v, const std::vector<char>& visitado,
 
 // Geração por DFS com volta atrás no beco:
 // GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 607.
-// Invariante do laço: as células visitadas e as passagens abertas formam uma árvore.
+// Invariante do laço: as células visitadas e as passagens abertas formam uma árvore,
+// e as chamadas abertas guardam o caminho da entrada até v.
+// Complexidade: O(L * C) de tempo no total das chamadas.
 void visitar(Grafo& g, int v, std::vector<char>& visitado, std::mt19937& gerador) {
     visitado[v] = 1;
     int w;

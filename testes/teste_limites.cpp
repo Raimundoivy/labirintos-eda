@@ -19,6 +19,21 @@ void testa1x1() {
     assert(verificar(iterativa).perfeito());
 }
 
+void testa1x1SoComUmaMarca() {
+    const Labirinto soEntrada = carregarLabirinto("dados/limites/1x1_so_entrada.txt");
+    const Labirinto soSaida = carregarLabirinto("dados/limites/1x1_so_saida.txt");
+    assert(soEntrada.entrada == 0 && soEntrada.saida == 0);
+    assert(soSaida.entrada == 0 && soSaida.saida == 0);
+}
+
+void testaSalaAberta() {
+    const Labirinto lab = carregarLabirinto("dados/limites/sala_aberta.txt");
+    const std::vector<int> caminho = caminhoAte(bfs(lab), lab.saida);
+    assert(lab.grafo.numArestas() == 4);
+    assert(verificar(lab).ciclo.size() == 4);
+    assert(caminho.size() == 3);
+}
+
 void testaCiclo() {
     const Labirinto lab = carregarLabirinto("dados/limites/ciclo.txt");
     const Verificacao r = verificar(lab);
@@ -48,7 +63,9 @@ void testaSaidaInalcancavel() {
 
 int main() {
     testa1x1();
+    testa1x1SoComUmaMarca();
     testaCiclo();
+    testaSalaAberta();
     testaCelulaIsolada();
     testaSaidaInalcancavel();
     std::cout << "teste_limites: ok\n";

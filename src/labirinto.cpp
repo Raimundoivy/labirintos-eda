@@ -62,10 +62,20 @@ std::string naColuna(int c) {
     return " na coluna " + std::to_string(c + 1);
 }
 
+const std::string BOM = "\xEF\xBB\xBF";
+
+void tirarSobras(std::string& texto, bool primeira) {
+    if (primeira && texto.compare(0, BOM.size(), BOM) == 0) {
+        texto.erase(0, BOM.size());
+    }
+    texto.erase(texto.find_last_not_of(" \t\r") + 1);
+}
+
 bool Linhas::proxima() {
     if (!std::getline(arquivo_, texto_)) {
         return false;
     }
+    tirarSobras(texto_, numero_ == 0);
     ++numero_;
     return true;
 }
@@ -99,9 +109,7 @@ const Posicao POSICOES[2][2] = {{NO_CANTO, NA_PASSAGEM}, {NA_PASSAGEM, NA_CELULA
 const char PAREDES[] = {simbolo::PAREDE, '\0'};
 const char CELULAS[] = {simbolo::PASSAGEM, simbolo::ENTRADA, simbolo::SAIDA, simbolo::ENTRADA_E_SAIDA, '\0'};
 const char PASSAGENS[] = {simbolo::PAREDE, simbolo::PASSAGEM, '\0'};
-const char* const PERMITIDOS[] = {PAREDES, PAREDES, CELULAS, PASSAGENS};
-
-const char* const MOTIVOS[] = {"borda sem '#'", "canto entre células sem '#'", "célula com '#'"};
+const char* const PERMITIDOS[] = {PAREDES, PASSAGENS, CELULAS, PASSAGENS};
 
 bool simboloDaGrade(char c) {
     return c == simbolo::PAREDE || c == simbolo::PASSAGEM || c == simbolo::ENTRADA ||
@@ -124,10 +132,13 @@ std::string motivo(Posicao p, char ch) {
     if (!simboloDaGrade(ch)) {
         return std::string("caractere inválido '") + ch + "'";
     }
-    if (p == NA_PASSAGEM) {
-        return std::string("marca '") + ch + "' fora de uma célula";
+    if (p == NA_BORDA) {
+        return "borda sem '#'";
     }
-    return MOTIVOS[p];
+    if (p == NA_CELULA) {
+        return "célula com '#'";
+    }
+    return std::string("marca '") + ch + "' fora de uma célula";
 }
 
 void LeitorDeSimbolos::ler(int r, int c, char ch, int numLinha) {
@@ -197,6 +208,18 @@ void lerGrade(Linhas& linhas, LeitorDeSimbolos& simbolos) {
     }
 }
 
+void completarCelulaUnica(EntradaESaida& marcas, int numVertices) {
+    if (numVertices != 1) {
+        return;
+    }
+    if (marcas.entrada == -1) {
+        marcas.entrada = marcas.saida;
+    }
+    if (marcas.saida == -1) {
+        marcas.saida = marcas.entrada;
+    }
+}
+
 // Complexidade: O(L * C) de tempo.
 Labirinto lerLabirinto(std::istream& arquivo) {
     Linhas linhas(arquivo);
@@ -204,7 +227,8 @@ Labirinto lerLabirinto(std::istream& arquivo) {
     LeitorDeSimbolos simbolos(lab.grafo);
     lerGrade(linhas, simbolos);
     linhas.conferirFim();
-    const EntradaESaida& marcas = simbolos.marcas();
+    EntradaESaida marcas = simbolos.marcas();
+    completarCelulaUnica(marcas, lab.grafo.numVertices());
     if (marcas.entrada == -1) {
         throw ErroArquivo(0, "falta a entrada E");
     }
@@ -223,6 +247,7 @@ Labirinto lerLabirinto(std::istream& arquivo) {
 Labirinto::Labirinto(int linhas, int colunas)
     : grafo(linhas, colunas), entrada(0), saida(linhas * colunas - 1) {}
 
+// Complexidade: O(L * C) de tempo e de espaço.
 Labirinto carregarLabirinto(const std::string& caminho) {
     std::ifstream arquivo(caminho);
     if (!arquivo) {
@@ -231,6 +256,7 @@ Labirinto carregarLabirinto(const std::string& caminho) {
     return lerLabirinto(arquivo);
 }
 
+// Complexidade: Θ(L * C) de tempo e de espaço.
 void salvarLabirinto(const std::string& caminho, const Labirinto& lab) {
     std::ofstream arquivo(caminho);
     if (!arquivo) {

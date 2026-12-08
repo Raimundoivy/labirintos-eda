@@ -46,6 +46,7 @@ std::vector<std::string> desenhar(const Labirinto& lab, const Marcas& marcas) {
     return grade;
 }
 
+// Complexidade: Θ(L * C) de tempo.
 void imprimir(std::ostream& saida, const std::vector<std::string>& desenho) {
     for (const std::string& linha : desenho) {
         saida << linha << '\n';
