@@ -13,11 +13,11 @@ TESTES      = $(patsubst testes/%.cpp,build/testes/%,$(wildcard testes/teste_*.c
 .SECONDARY:
 
 # Build com um comando:
-# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016. p. 741.
+# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016.
 all: $(PROGRAMA)
 
 # Compilação separada e ligação:
-# GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 47.
+# GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011.
 $(PROGRAMA): $(OBJ)/src/main.o $(OBJ_MODULOS)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
@@ -39,5 +39,5 @@ clean:
 	rm -rf build $(PROGRAMA)
 
 # Recompilação só do que mudou:
-# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016. p. 741.
+# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016.
 -include $(wildcard $(OBJ)/src/*.d $(OBJ)/testes/*.d)

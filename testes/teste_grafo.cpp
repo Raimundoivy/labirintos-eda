@@ -28,7 +28,7 @@ void testaExemplo3x3() {
 }
 
 // Casos especiais e limites:
-// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 58.
+// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011.
 void testaArestasRecusadas() {
     Grafo g(3, 4);
     g.inserirAresta(0, 5);

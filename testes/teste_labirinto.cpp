@@ -54,7 +54,7 @@ std::string erroDe(const std::string& caminho) {
 }
 
 // Casos especiais e limites:
-// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011. p. 58.
+// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011.
 void testaMalformados() {
     assert(erroDe("dados/malformados/sem_entrada.txt") == "falta a entrada E");
     assert(erroDe("dados/malformados/entrada_repetida.txt") == "linha 5: segunda entrada E na coluna 2");

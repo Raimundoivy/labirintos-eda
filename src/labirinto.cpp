@@ -151,7 +151,7 @@ void LeitorDeSimbolos::ler(int r, int c, char ch, int numLinha) {
     if (p == NA_PASSAGEM && ch == simbolo::PASSAGEM) {
         const int u = r % 2 == 0 ? g_.vertice(r / 2 - 1, c / 2) : g_.vertice(r / 2, c / 2 - 1);
         // Passagem como aresta:
-        // SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011. p. 530.
+        // SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011.
         g_.inserirAresta(u, g_.vertice(r / 2, c / 2));
     }
 }
@@ -242,7 +242,7 @@ Labirinto lerLabirinto(std::istream& arquivo) {
 }
 
 // Entrada no canto superior esquerdo e saída no inferior direito:
-// WEISS, Mark Allen. Data structures and algorithm analysis in C++. 4. ed. Boston: Pearson, 2014. p. 372.
+// WEISS, Mark Allen. Data structures and algorithm analysis in C++. 4. ed. Boston: Pearson, 2014.
 Labirinto::Labirinto(int linhas, int colunas)
     : grafo(linhas, colunas), entrada(0), saida(linhas * colunas - 1) {}
 

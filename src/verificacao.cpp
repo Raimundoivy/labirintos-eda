@@ -11,7 +11,7 @@ struct PercursoDfs {
 };
 
 // Aresta de retorno e vetor de pais na DFS:
-// DROZDEK, Adam. Data structures and algorithms in C++. 4. ed. Boston: Cengage Learning, 2013. p. 408.
+// DROZDEK, Adam. Data structures and algorithms in C++. 4. ed. Boston: Cengage Learning, 2013.
 void visitar(PercursoDfs& p, Pilha<int>& pilha, int v, int w) {
     if (!p.visitado[w]) {
         p.visitado[w] = 1;
