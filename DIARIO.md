@@ -34,4 +34,11 @@
 
 ## Sprint 3 · 04/12 a 09/12
 
+### Raimundo · 09/12
+
+- Fiz: a comparação dos geradores com os becos sem saída e o comprimento de E a S, os casos-limite do labirinto em `dados/limites/`, a recusa de entradas inválidas no menu e um par `.hpp`/`.cpp` por estrutura, como pede a regra técnica 2.
+- Commits e PRs: ded6694 a 6844151, nos PRs #33 a #38.
+- Erro: o labirinto 1 × 1 tem E e S na mesma célula, e o programa marcava essa célula com `@`. A seção 4 do enunciado só aceita `#`, espaço, `E` e `S`, e o arquivo salvo saía fora do formato.
+- Solução: o 1 × 1 se desenha e se grava com `E`, e a leitura recusa o `@` como caractere inválido.
+
 ## Sprint 4 · 10/12 a 14/12
