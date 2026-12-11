@@ -1,6 +1,6 @@
 CXX      = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -O2
-CPPFLAGS = -Isrc
+CPPFLAGS = -Isrc -MMD -MP
 
 OBJ      = build/obj
 PROGRAMA = labirinto
@@ -33,3 +33,7 @@ test: $(TESTES)
 
 clean:
 	rm -rf build $(PROGRAMA)
+
+# Recompilação só do que mudou:
+# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016.
+-include $(wildcard $(OBJ)/src/*.d $(OBJ)/testes/*.d)
