@@ -47,11 +47,6 @@ int Grafo::posicao(int u, int v) const {
     return -1;
 }
 
-// Complexidade: O(grau(u)).
-bool Grafo::temAresta(int u, int v) const {
-    return adjacentesNaGrade(u, v) && posicao(u, v) != -1;
-}
-
 // Aresta nas listas de u e de v:
 // CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022.
 // Complexidade: O(grau(u)).
@@ -64,23 +59,6 @@ void Grafo::inserirAresta(int u, int v) {
     adj_[bloco(v) + grau_[v]] = u;
     ++grau_[v];
     ++arestas_;
-}
-
-// Complexidade: O(grau(u)).
-void Grafo::retirarDoBloco(int u, int v) {
-    const int k = posicao(u, v);
-    --grau_[u];
-    adj_[bloco(u) + k] = adj_[bloco(u) + grau_[u]];
-}
-
-// Complexidade: O(grau(u) + grau(v)).
-void Grafo::removerAresta(int u, int v) {
-    if (!temAresta(u, v)) {
-        return;
-    }
-    retirarDoBloco(u, v);
-    retirarDoBloco(v, u);
-    --arestas_;
 }
 
 Grafo::Vizinhos Grafo::vizinhos(int v) const {

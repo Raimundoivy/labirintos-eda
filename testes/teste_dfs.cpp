@@ -17,14 +17,6 @@ void testaCicloFeitoAMao() {
     assert(r.inalcancavel == -1);
 }
 
-void testaCelulaIsolada() {
-    Labirinto lab = carregarLabirinto("dados/exemplo_3x3.txt");
-    lab.grafo.removerAresta(3, 4);
-    const Verificacao r = verificar(lab);
-    assert(r.ciclo.empty());
-    assert(r.inalcancavel == 4);
-}
-
 void testaIterativaEm1000x1000() {
     const Labirinto lab = gerarDfsIterativa(1000, 1000, 42);
     assert(verificar(lab).perfeito());
@@ -34,7 +26,6 @@ void testaIterativaEm1000x1000() {
 
 int main() {
     testaCicloFeitoAMao();
-    testaCelulaIsolada();
     testaIterativaEm1000x1000();
     std::cout << "teste_dfs: ok\n";
     return 0;

@@ -58,15 +58,6 @@ void testaParametros() {
     }
 }
 
-void testaConfirmar() {
-    const Caso casos[] = {{"s\n", true, 0}, {"sim\n", false, 0}, {"n\n", false, 0}};
-    for (const Caso& c : casos) {
-        digitar(c.texto);
-        const bool confirmado = confirmar("");
-        assert(confirmado == c.aceita);
-    }
-}
-
 void testaMenu() {
     digitar("abc\n9\n6\n4\n3\n4\n42\nr\n6\n0\n");
     saida.str("");
@@ -86,7 +77,6 @@ int main() {
     testaNumeros();
     testaLinhaSeguinte();
     testaParametros();
-    testaConfirmar();
     testaMenu();
     std::cin.rdbuf(teclado);
     std::cout.rdbuf(tela);

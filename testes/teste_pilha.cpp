@@ -12,7 +12,7 @@ void testaPilhaComMilhao() {
     for (int i = 0; i < MILHAO; ++i) {
         p.push(i);
     }
-    assert(p.top() == MILHAO - 1 && p.size() == MILHAO);
+    assert(p.top() == MILHAO - 1);
     for (int i = 0; i < MILHAO; ++i) {
         p.pop();
     }

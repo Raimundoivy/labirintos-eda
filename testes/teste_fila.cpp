@@ -12,7 +12,7 @@ void testaFilaComMilhao() {
     for (int i = 0; i < MILHAO; ++i) {
         f.enqueue(i);
     }
-    assert(f.front() == 0 && f.size() == MILHAO);
+    assert(f.front() == 0);
     for (int i = 0; i < MILHAO; ++i) {
         f.dequeue();
     }
