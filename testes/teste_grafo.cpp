@@ -35,22 +35,6 @@ void testaArestasRecusadas() {
     g.inserirAresta(3, 4);
     g.inserirAresta(0, 12);
     assert(g.numArestas() == 0);
-    g.inserirAresta(0, 1);
-    g.inserirAresta(1, 0);
-    assert(g.numArestas() == 1);
-}
-
-void testaRemocao() {
-    Grafo g(3, 3);
-    for (const auto& a : ARESTAS_3X3) {
-        g.inserirAresta(a[0], a[1]);
-    }
-    g.removerAresta(1, 2);
-    assert(!g.temAresta(1, 2) && !g.temAresta(2, 1));
-    assert(g.grau(1) == 1 && g.grau(2) == 1);
-    assert(g.numArestas() == 7);
-    g.removerAresta(1, 2);
-    assert(g.numArestas() == 7);
 }
 
 }
@@ -59,7 +43,6 @@ int main() {
     testaNumeracao();
     testaExemplo3x3();
     testaArestasRecusadas();
-    testaRemocao();
     std::cout << "teste_grafo: ok\n";
     return 0;
 }

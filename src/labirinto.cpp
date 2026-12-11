@@ -2,7 +2,6 @@
 #include "desenho.hpp"
 
 #include <string_view>
-#include <sstream>
 #include <fstream>
 
 namespace {
@@ -54,6 +53,8 @@ public:
     void ler(int r, int c, char ch, int numLinha);
 
 private:
+    void abrirPassagem(int r, int c);
+
     Grafo& g_;
     EntradaESaida marcas_;
 };
@@ -62,29 +63,24 @@ std::string naColuna(int c) {
     return " na coluna " + std::to_string(c + 1);
 }
 
-const std::string BOM = "\xEF\xBB\xBF";
-
-void tirarSobras(std::string& texto, bool primeira) {
-    if (primeira && texto.compare(0, BOM.size(), BOM) == 0) {
-        texto.erase(0, BOM.size());
+void tirarFimDoWindows(std::string& texto) {
+    if (!texto.empty() && texto.back() == '\r') {
+        texto.pop_back();
     }
-    texto.erase(texto.find_last_not_of(" \t\r") + 1);
 }
 
 bool Linhas::proxima() {
     if (!std::getline(arquivo_, texto_)) {
         return false;
     }
-    tirarSobras(texto_, numero_ == 0);
+    tirarFimDoWindows(texto_);
     ++numero_;
     return true;
 }
 
 void Linhas::conferirFim() {
-    while (proxima()) {
-        if (!texto_.empty()) {
-            throw ErroArquivo(numero_, "texto depois do fim da grade");
-        }
+    if (proxima()) {
+        throw ErroArquivo(numero_, "texto depois do fim da grade");
     }
 }
 
@@ -149,11 +145,15 @@ void LeitorDeSimbolos::ler(int r, int c, char ch, int numLinha) {
         marcas_.marcar(ch, g_.vertice(r / 2, c / 2), numLinha, c);
     }
     if (p == NA_PASSAGEM && ch == simbolo::PASSAGEM) {
-        const int u = r % 2 == 0 ? g_.vertice(r / 2 - 1, c / 2) : g_.vertice(r / 2, c / 2 - 1);
-        // Passagem como aresta:
-        // SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011.
-        g_.inserirAresta(u, g_.vertice(r / 2, c / 2));
+        abrirPassagem(r, c);
     }
+}
+
+void LeitorDeSimbolos::abrirPassagem(int r, int c) {
+    const int u = r % 2 == 0 ? g_.vertice(r / 2 - 1, c / 2) : g_.vertice(r / 2, c / 2 - 1);
+    // Passagem como aresta:
+    // SEDGEWICK, Robert; WAYNE, Kevin. Algorithms. 4. ed. Upper Saddle River: Addison-Wesley, 2011.
+    g_.inserirAresta(u, g_.vertice(r / 2, c / 2));
 }
 
 void conferirDimensoes(long long L, long long C) {
@@ -175,20 +175,25 @@ const std::string& lerLinhaDaGrade(Linhas& linhas, int r, int altura, int largur
     return texto;
 }
 
+bool soDigitos(const std::string& campo) {
+    return !campo.empty() && campo.find_first_not_of("0123456789") == std::string::npos;
+}
+
+long long dimensao(const std::string& campo) {
+    return campo.size() > 9 ? -1 : std::stoll(campo);
+}
+
 Labirinto lerCabecalho(Linhas& linhas) {
     if (!linhas.proxima()) {
         throw ErroArquivo(0, "o arquivo está vazio");
     }
-    std::istringstream cabecalho(linhas.texto());
-    long long L = 0;
-    long long C = 0;
-    if (!(cabecalho >> L >> C)) {
-        throw ErroArquivo(1, "o cabeçalho precisa ter dois inteiros, L e C");
+    const std::string& texto = linhas.texto();
+    const std::size_t espaco = texto.find(' ');
+    if (espaco == std::string::npos || !soDigitos(texto.substr(0, espaco)) || !soDigitos(texto.substr(espaco + 1))) {
+        throw ErroArquivo(1, "o cabeçalho precisa ser L C, dois inteiros separados por um espaço");
     }
-    std::string resto;
-    if (cabecalho >> resto) {
-        throw ErroArquivo(1, "texto a mais no cabeçalho: " + resto);
-    }
+    const long long L = dimensao(texto.substr(0, espaco));
+    const long long C = dimensao(texto.substr(espaco + 1));
     conferirDimensoes(L, C);
     return Labirinto(L, C);
 }

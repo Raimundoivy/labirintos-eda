@@ -1,6 +1,6 @@
 CXX      = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -O2
-CPPFLAGS = -Isrc -MMD -MP
+CPPFLAGS = -Isrc
 
 OBJ      = build/obj
 PROGRAMA = labirinto
@@ -9,8 +9,7 @@ MODULOS     = $(filter-out src/main.cpp,$(wildcard src/*.cpp))
 OBJ_MODULOS = $(MODULOS:%.cpp=$(OBJ)/%.o)
 TESTES      = $(patsubst testes/%.cpp,build/testes/%,$(wildcard testes/teste_*.cpp))
 
-.PHONY: all test gerador dados bench clean
-.SECONDARY:
+.PHONY: all test clean
 
 # Build com um comando:
 # SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016.
@@ -32,12 +31,5 @@ $(OBJ)/%.o: %.cpp
 test: $(TESTES)
 	@for t in $(TESTES); do ./$$t || exit 1; done
 
-gerador dados bench:
-	@echo "make $@: ainda não implementado"; exit 1
-
 clean:
 	rm -rf build $(PROGRAMA)
-
-# Recompilação só do que mudou:
-# SOMMERVILLE, Ian. Software engineering. 10. ed. Harlow: Pearson, 2016.
--include $(wildcard $(OBJ)/src/*.d $(OBJ)/testes/*.d)

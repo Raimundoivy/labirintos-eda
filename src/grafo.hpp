@@ -47,9 +47,7 @@ public:
 
     int numArestas() const { return arestas_; }
 
-    bool temAresta(int u, int v) const;
     void inserirAresta(int u, int v);
-    void removerAresta(int u, int v);
     int grau(int v) const { return grau_[v]; }
     Vizinhos vizinhos(int v) const;
 
@@ -64,5 +62,4 @@ private:
 
     static int bloco(int v) { return v * GRAU_MAXIMO; }
     int posicao(int u, int v) const;
-    void retirarDoBloco(int u, int v);
 };

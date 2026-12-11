@@ -25,11 +25,6 @@ bool ler(const char* pergunta, T& valor) {
     return false;
 }
 
-bool confirmar(const char* pergunta) {
-    char resposta = 0;
-    return ler(pergunta, resposta) && resposta == 's';
-}
-
 constexpr unsigned MAIOR_SEMENTE = std::numeric_limits<unsigned>::max();
 
 bool lerSemente(unsigned& semente) {
@@ -88,17 +83,12 @@ void desenharNaTela(std::optional<Labirinto>& lab) {
     imprimir(std::cout, desenhar(*lab));
 }
 
-bool aceitarIterativa() {
-    std::cout << "a DFS recursiva aceita até " << LIMITE_DFS_RECURSIVA << " células\n";
-    return confirmar("usar a iterativa? (s/n) ");
-}
-
 void gerarRecursiva(std::optional<Labirinto>& lab, long long L, long long C, unsigned semente) {
-    if (L * C <= LIMITE_DFS_RECURSIVA) {
-        lab = gerarDfsRecursiva(L, C, semente);
-    } else if (aceitarIterativa()) {
-        lab = gerarDfsIterativa(L, C, semente);
+    if (L * C > LIMITE_DFS_RECURSIVA) {
+        std::cout << "a DFS recursiva aceita até " << LIMITE_DFS_RECURSIVA << " células; use a iterativa\n";
+        return;
     }
+    lab = gerarDfsRecursiva(L, C, semente);
 }
 
 void gerarPorDfs(std::optional<Labirinto>& lab) {

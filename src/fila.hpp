@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstddef>
-#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -28,12 +27,6 @@ private:
         fim = qtd;
     }
 
-    void exigirItem() const {
-        if (empty()) {
-            throw std::out_of_range("Fila vazia");
-        }
-    }
-
 public:
     // Complexidade: O(1) amortizado, porque a capacidade dobra a cada crescer().
     void enqueue(const T& valor) {
@@ -47,21 +40,15 @@ public:
 
     // Complexidade: O(1).
     void dequeue() {
-        exigirItem();
         inicio = (inicio + 1) % itens.size();
         --qtd;
     }
 
     T& front() {
-        exigirItem();
         return itens[inicio];
     }
 
     bool empty() const {
         return qtd == 0;
-    }
-
-    std::size_t size() const {
-        return qtd;
     }
 };
