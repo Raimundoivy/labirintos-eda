@@ -1,40 +1,64 @@
-#include "../src/par_mais_proximo.hpp"
+#include "leitores.hpp"
 
 #include <cassert>
 #include <cmath>
-#include <cstdlib>
 #include <iostream>
-#include <vector>
+#include <random>
 
-using namespace std;
+namespace {
 
-void testar(const string& nome, const vector<Point>& pts) {
-    int n = static_cast<int>(pts.size());
-    double fb = bruteForce(pts, n);
-    double dc = closest(pts, n);
-    bool ok = abs(dc - fb) < 1e-9;
+void conferir(const std::vector<Item>& itens, const Par& par) {
+    assert(par.a != par.b);
+    const Item& p = itens[par.a];
+    const Item& q = itens[par.b];
+    const double esperada = std::hypot(p.x - q.x, p.y - q.y);
+    assert(par.distancia == esperada);
+}
 
-    cout << nome << ": fb=" << fb << ", dc=" << dc << ", igual=" << (ok ? "sim" : "nao") << "\n";
-    assert(ok);
+void testaAMao() {
+    const std::vector<Item> itens = lerItens("dados/itens.txt");
+    const Par par = parMaisProximo(itens);
+    conferir(itens, par);
+    const double esperada = std::hypot(0.5, 1.0);
+    const Par bruta = parForcaBruta(itens);
+    assert(par.distancia == esperada && bruta.distancia == esperada);
+}
+
+void testaRepetidos() {
+    const std::vector<Item> itens = lerItens("dados/limites/itens_repetidos.txt");
+    const Par par = parMaisProximo(itens);
+    conferir(itens, par);
+    assert(par.distancia == 0.0);
+}
+
+void testaMesmoX() {
+    const std::vector<Item> itens = {{3, 9}, {3, 1}, {3, 4}, {3, 7}, {3, 0}};
+    const Par par = parMaisProximo(itens);
+    assert(par.distancia == 1.0);
+}
+
+void testaAleatoriosContraForcaBruta() {
+    std::mt19937 gerador(42);
+    std::uniform_int_distribution<int> coordenada(0, 50);
+    for (int n = 2; n <= 300; ++n) {
+        std::vector<Item> itens(n);
+        for (Item& item : itens) {
+            item = {static_cast<double>(coordenada(gerador)), static_cast<double>(coordenada(gerador))};
+        }
+        const Par par = parMaisProximo(itens);
+        conferir(itens, par);
+        const Par bruta = parForcaBruta(itens);
+        assert(par.distancia == bruta.distancia);
+    }
+}
+
 }
 
 int main() {
-    testar("n = 2", {{1, 1}, {4, 5}});
-    testar("Repetidos", {{2, 3}, {7, 6}, {2, 3}, {5, 2}});
-
-    srand(42);
-    int total = 1000, okCount = 0;
-    for (int t = 0; t < total; ++t) {
-        int n = 2 + (rand() % 25);
-        vector<Point> pts(n);
-        for (int i = 0; i < n; ++i)
-            pts[i] = {(rand() % 20) + (rand() % 10) * 0.1, (rand() % 10) + (rand() % 10) * 0.1};
-
-        double fb = bruteForce(pts, n), dc = closest(pts, n);
-        if (abs(dc - fb) < 1e-9) ++okCount;
-        assert(abs(dc - fb) < 1e-9);
-    }
-
-    cout << "Aleatorio: " << okCount << "/" << total << " iguais\n";
+    testaAMao();
+    testaRepetidos();
+    testaMesmoX();
+    testaAleatoriosContraForcaBruta();
+    std::cout << "teste_par_mais_proximo: ok\n";
     return 0;
 }

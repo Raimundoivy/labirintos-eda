@@ -1,37 +1,31 @@
-#include "../src/benchmark.hpp"
+#include "benchmark.hpp"
 
 #include <cassert>
-#include <cstdlib>
+#include <cmath>
 #include <iostream>
+#include <sstream>
 
-using namespace std;
+namespace {
+
+void testaResumo() {
+    const Resumo r = resumir({1.0, 2.0, 3.0, 4.0, 5.0});
+    const double erro = std::abs(r.desvio - std::sqrt(2.5));
+    assert(r.media == 3.0 && erro < 1e-12);
+    const Resumo iguais = resumir({7.0, 7.0, 7.0});
+    assert(iguais.media == 7.0 && iguais.desvio == 0.0);
+}
+
+void testaCsv() {
+    std::ostringstream csv;
+    gravarCsv(csv, {{"E4", "par forca bruta", 1000, 5.5, 0.25}});
+    assert(csv.str() == "experimento,algoritmo,n,media_ms,desvio_ms\nE4,par forca bruta,1000,5.500000,0.250000\n");
+}
+
+}
 
 int main() {
-    auto r1 = rodarBenchmark("exemplo_a", 100, 5, 10u, [](unsigned int seed) {
-        srand(seed);
-        volatile long long acc = 0;
-        for (int i = 0; i < 1000; ++i) {
-            acc += rand() % 10;
-        }
-        (void)acc;
-    });
-
-    auto r2 = rodarBenchmark("exemplo_b", 100, 5, 10u, [](unsigned int seed) {
-        srand(seed);
-        volatile long long acc = 0;
-        for (int i = 0; i < 2000; ++i) {
-            acc += rand() % 10;
-        }
-        (void)acc;
-    });
-
-    assert(r1.execucoes == 5 && r1.mediaMs >= 0.0 && r1.desvioMs >= 0.0);
-    assert(r2.execucoes == 5 && r2.mediaMs >= 0.0 && r2.desvioMs >= 0.0);
-
-    assert(gravarCsv("bench/teste_simples.csv", r1, false) == true);
-    assert(gravarCsv("bench/teste_simples.csv", r2, true) == true);
-
-    cout << r1.algoritmo << ": media=" << r1.mediaMs << "ms, desvio=" << r1.desvioMs << "ms\n";
-    cout << r2.algoritmo << ": media=" << r2.mediaMs << "ms, desvio=" << r2.desvioMs << "ms\n";
+    testaResumo();
+    testaCsv();
+    std::cout << "teste_benchmark: ok\n";
     return 0;
 }

@@ -1,28 +1,21 @@
-#ifndef PAR_MAIS_PROXIMO_HPP
-#define PAR_MAIS_PROXIMO_HPP
+#pragma once
 
 #include <vector>
 
-using namespace std;
-
-struct Point {
+struct Item {
     double x;
     double y;
 };
 
-// Distancia euclidiana entre dois pontos. Complexidade: Theta(1).
-double dist(const Point& p1, const Point& p2);
+struct Par {
+    int a;
+    int b;
+    double distancia;
+};
 
-// Menor distancia por forca bruta. Complexidade: Theta(n^2).
-double bruteForce(const vector<Point>& P, int n);
+// Os dois retornam os índices dos itens em itens, que precisa ter pelo menos 2 itens.
+// Complexidade: Θ(n²) de tempo.
+Par parForcaBruta(const std::vector<Item>& itens);
 
-// Menor distancia na faixa central ordenada por y via mergesort. Complexidade: O(k log k).
-double stripClosest(vector<Point>& strip, int size, double d);
-
-// Recursao sobre P ordenado por x. Complexidade: O(n log^2 n).
-double closestUtil(const vector<Point>& P, int n);
-
-// Ordena por x com mergesort e resolve o par mais proximo. Complexidade: O(n log^2 n).
-double closest(const vector<Point>& P, int n);
-
-#endif
+// Complexidade: T(n) = 2T(n/2) + Θ(n), ou seja, Θ(n lg n) de tempo e Θ(n) de espaço.
+Par parMaisProximo(const std::vector<Item>& itens);

@@ -1,31 +1,27 @@
-#ifndef BENCHMARK_HPP
-#define BENCHMARK_HPP
+#pragma once
 
-#include <functional>
+#include <ostream>
 #include <string>
+#include <vector>
 
-using namespace std;
-
-struct ResultadoBenchmark {
-    string algoritmo;
+struct Medida {
+    std::string experimento;
+    std::string algoritmo;
     int n;
-    int execucoes;
     double mediaMs;
     double desvioMs;
 };
 
-ResultadoBenchmark rodarBenchmark(
-    const string& nome,
-    int n,
-    int execucoes,
-    unsigned int sementeInicial,
-    const function<void(unsigned int)>& funcao
-);
+struct Resumo {
+    double media;
+    double desvio;
+};
 
-bool gravarCsv(
-    const string& caminho,
-    const ResultadoBenchmark& res,
-    bool anexar = false
-);
+// Média e desvio-padrão amostral de pelo menos 2 tempos.
+// Complexidade: Θ(k) de tempo, com k tempos.
+Resumo resumir(const std::vector<double>& tempos);
 
-#endif
+// Escreve em andamento uma linha por medida, enquanto roda.
+std::vector<Medida> rodarExperimentos(std::ostream& andamento);
+
+void gravarCsv(std::ostream& saida, const std::vector<Medida>& medidas);

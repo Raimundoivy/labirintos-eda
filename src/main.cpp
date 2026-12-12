@@ -2,7 +2,11 @@
 #include "geracao_dfs.hpp"
 #include "verificacao.hpp"
 #include "bfs.hpp"
+#include "leitores.hpp"
+#include "moedas.hpp"
+#include "benchmark.hpp"
 
+#include <fstream>
 #include <iostream>
 #include <limits>
 #include <optional>
@@ -55,28 +59,25 @@ void mostrarCelula(const Grafo& g, int v) {
     std::cout << " (" << g.linha(v) << ", " << g.coluna(v) << ")";
 }
 
-void carregar(std::optional<Labirinto>& lab) {
+template <typename Acao>
+void comArquivo(Acao acao) {
     std::string caminho;
     if (!ler("arquivo: ", caminho)) {
         return;
     }
     try {
-        lab = carregarLabirinto(caminho);
+        acao(caminho);
     } catch (const ErroArquivo& e) {
         std::cout << "arquivo recusado: " << e.what() << '\n';
     }
 }
 
+void carregar(std::optional<Labirinto>& lab) {
+    comArquivo([&lab](const std::string& caminho) { lab = carregarLabirinto(caminho); });
+}
+
 void salvar(std::optional<Labirinto>& lab) {
-    std::string caminho;
-    if (!ler("arquivo: ", caminho)) {
-        return;
-    }
-    try {
-        salvarLabirinto(caminho, *lab);
-    } catch (const ErroArquivo& e) {
-        std::cout << "arquivo recusado: " << e.what() << '\n';
-    }
+    comArquivo([&lab](const std::string& caminho) { salvarLabirinto(caminho, *lab); });
 }
 
 void desenharNaTela(std::optional<Labirinto>& lab) {
@@ -155,6 +156,78 @@ void saidaMaisDistante(std::optional<Labirinto>& lab) {
     std::cout << ", a " << b.dist[lab->saida] << " passos de E\n";
 }
 
+constexpr int LIMITE_INGENUA = 24;
+
+void mostrarRota(const std::vector<std::vector<int>>& grade) {
+    std::vector<Posicao> rota;
+    std::cout << "> rota de moedas pela PD: " << rotaMoedasPD(grade, rota) << "\n>";
+    for (const Posicao& p : rota) {
+        std::cout << " (" << p.linha << ", " << p.coluna << ")";
+    }
+    std::cout << '\n';
+    if (grade.size() + grade[0].size() > LIMITE_INGENUA) {
+        std::cout << "> a recursiva ingênua só roda com L + C até " << LIMITE_INGENUA << '\n';
+        return;
+    }
+    std::cout << "> rota de moedas pela recursiva ingênua: " << rotaMoedasIngenua(grade) << '\n';
+}
+
+void rotaDeMoedas(std::optional<Labirinto>&) {
+    comArquivo([](const std::string& caminho) { mostrarRota(lerMoedas(caminho)); });
+}
+
+std::string quantasMoedas(int quantidade) {
+    return quantidade < 0 ? "impossível" : std::to_string(quantidade) + " moedas";
+}
+
+void mostrarTroco(const Loja& loja) {
+    for (int valor : loja.valores) {
+        std::cout << "> troco de " << valor << ": PD " << quantasMoedas(trocoPD(loja.moedas, valor)) << ", guloso "
+                  << quantasMoedas(trocoGuloso(loja.moedas, valor)) << '\n';
+    }
+}
+
+void trocoMinimo(std::optional<Labirinto>&) {
+    comArquivo([](const std::string& caminho) { mostrarTroco(lerLoja(caminho)); });
+}
+
+constexpr std::size_t LIMITE_FORCA_BRUTA = 20000;
+
+void mostrarItem(const std::vector<Item>& itens, int i) {
+    std::cout << " item " << i + 1 << " (" << itens[i].x << ", " << itens[i].y << ")";
+}
+
+void mostrarPar(const std::vector<Item>& itens) {
+    if (itens.size() < 2) {
+        std::cout << "> o par mais próximo precisa de pelo menos 2 itens\n";
+        return;
+    }
+    const Par par = parMaisProximo(itens);
+    std::cout << ">";
+    mostrarItem(itens, std::min(par.a, par.b));
+    std::cout << " e";
+    mostrarItem(itens, std::max(par.a, par.b));
+    std::cout << ", à distância " << par.distancia << '\n';
+    if (itens.size() <= LIMITE_FORCA_BRUTA) {
+        std::cout << "> a força bruta acha a distância " << parForcaBruta(itens).distancia << '\n';
+    }
+}
+
+void parDeItens(std::optional<Labirinto>&) {
+    comArquivo([](const std::string& caminho) { mostrarPar(lerItens(caminho)); });
+}
+
+void benchmark(std::optional<Labirinto>&) {
+    comArquivo([](const std::string& caminho) {
+        std::ofstream csv(caminho);
+        if (!csv) {
+            throw ErroArquivo(0, "não foi possível criar o arquivo");
+        }
+        gravarCsv(csv, rodarExperimentos(std::cout));
+        std::cout << "> tempos gravados em " << caminho << '\n';
+    });
+}
+
 struct Opcao {
     const char* nome;
     bool precisaLabirinto;
@@ -169,6 +242,10 @@ const Opcao OPCOES[] = {
     {"Verificar labirinto perfeito", true, verificarPerfeito},
     {"Caminho mais curto de E até S", true, caminhoMaisCurto},
     {"Pôr a saída na célula mais distante de E", true, saidaMaisDistante},
+    {"Rota de moedas (moedas.txt)", false, rotaDeMoedas},
+    {"Troco mínimo na loja (loja.txt)", false, trocoMinimo},
+    {"Par de itens mais próximos (itens.txt)", false, parDeItens},
+    {"Benchmark, com os tempos num CSV", false, benchmark},
 };
 
 const int NUM_OPCOES = sizeof(OPCOES) / sizeof(OPCOES[0]);

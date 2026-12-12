@@ -2,99 +2,130 @@
 #include "mergesort.hpp"
 
 #include <cmath>
+#include <limits>
 
-using namespace std;
+namespace {
 
-//referencia : https://www.geeksforgeeks.org/cpp/closest-pair-of-points-in-cpp/
-// Retorna o menor entre dois valores double.
-double menorDouble(double a, double b) {
-    return (a < b) ? a : b;
+const Par SEM_PAR = {-1, -1, std::numeric_limits<double>::infinity()};
+
+double distancia(const Item& p, const Item& q) {
+    return std::hypot(p.x - q.x, p.y - q.y);
 }
 
-// Calcula a distancia euclidiana entre dois pontos no plano.
-double dist(const Point& p1, const Point& p2) {
-    double dx = p1.x - p2.x;
-    double dy = p1.y - p2.y;
-    return sqrt(dx * dx + dy * dy);
+Par melhor(const Par& atual, const Par& novo) {
+    return novo.distancia < atual.distancia ? novo : atual;
 }
 
-// Calcula a menor distancia testando todos os pares de pontos em forca bruta.
-double bruteForce(const vector<Point>& P, int n) {
-    if (n < 2) {
-        return 1e18;
-    }
-
-    double minVal = 1e18;
+std::vector<int> indices(int n) {
+    std::vector<int> ids(n);
     for (int i = 0; i < n; ++i) {
-        for (int j = i + 1; j < n; ++j) {
-            double d = dist(P[i], P[j]);
-            if (d < minVal) {
-                minVal = d;
-            }
-        }
+        ids[i] = i;
     }
-    return minVal;
+    return ids;
 }
 
-// Ordena a faixa central por y com mergesort e busca pares com distancia menor que d.
-double stripClosest(vector<Point>& strip, int size, double d) {
-    double minVal = d;
-    if (size < 2) {
-        return minVal;
-    }
-
-    mergeSort(strip, 0, size - 1, [](const Point& a, const Point& b) {
-        return a.y < b.y;
-    });
-
-    for (int i = 0; i < size; ++i) {
-        for (int j = i + 1; j < size && (strip[j].y - strip[i].y) < minVal; ++j) {
-            double dAtual = dist(strip[i], strip[j]);
-            if (dAtual < minVal) {
-                minVal = dAtual;
-            }
+// Invariante do laço: melhor guarda o par mais próximo entre ids[lo..i] e todos os outros de ids[lo..hi).
+// Complexidade: Θ(k²) de tempo, com k = hi - lo.
+Par forcaBruta(const std::vector<Item>& itens, const std::vector<int>& ids, int lo, int hi) {
+    Par r = SEM_PAR;
+    for (int i = lo; i < hi; ++i) {
+        for (int j = i + 1; j < hi; ++j) {
+            r = melhor(r, {ids[i], ids[j], distancia(itens[ids[i]], itens[ids[j]])});
         }
     }
-
-    return minVal;
+    return r;
 }
 
-// Resolve recursivamente o par mais proximo dividindo P (ordenado por x) e checando a faixa.
-double closestUtil(const vector<Point>& P, int n) {
-    if (n <= 3) {
-        return bruteForce(P, n);
+class Busca {
+public:
+    explicit Busca(const std::vector<Item>& itens);
+
+    Par resolver(int lo, int hi);
+
+private:
+    void dividir(int lo, int meio, int hi);
+    int faixa(int lo, int hi, double xMeio, double d);
+    Par naFaixa(int lo, int fim, Par atual) const;
+
+    const std::vector<Item>& itens_;
+    std::vector<int> porX_;
+    std::vector<int> posicaoEmX_;
+    std::vector<int> porY_;
+    std::vector<int> aux_;
+};
+
+Busca::Busca(const std::vector<Item>& itens)
+    : itens_(itens), porX_(indices(itens.size())), posicaoEmX_(itens.size()), porY_(indices(itens.size())), aux_(itens.size()) {
+    mergesort(porX_, [&itens](int a, int b) { return itens[a].x < itens[b].x; });
+    for (int k = 0; k < static_cast<int>(porX_.size()); ++k) {
+        posicaoEmX_[porX_[k]] = k;
     }
+    mergesort(porY_, [&itens](int a, int b) { return itens[a].y < itens[b].y; });
+}
 
-    int mid = n / 2;
-    Point midPoint = P[mid];
+// Divisão de Q em QL e QR:
+// WEISS, Mark Allen. Data structures and algorithm analysis in C++. 4. ed. Boston: Pearson, 2014.
+// Invariante do laço: aux_[lo..e) e aux_[meio..d) guardam, em ordem de y, os itens já vistos de porY_[lo..hi)
+// com posição em x antes e depois de meio.
+// Complexidade: Θ(hi - lo) de tempo.
+void Busca::dividir(int lo, int meio, int hi) {
+    int e = lo;
+    int d = meio;
+    for (int k = lo; k < hi; ++k) {
+        const int id = porY_[k];
+        aux_[posicaoEmX_[id] < meio ? e++ : d++] = id;
+    }
+    std::copy(aux_.begin() + lo, aux_.begin() + hi, porY_.begin() + lo);
+}
 
-    vector<Point> esq(P.begin(), P.begin() + mid);
-    vector<Point> dir(P.begin() + mid, P.end());
-
-    double dl = closestUtil(esq, mid);
-    double dr = closestUtil(dir, n - mid);
-    double d = menorDouble(dl, dr);
-
-    vector<Point> strip;
-    for (int i = 0; i < n; ++i) {
-        if (abs(P[i].x - midPoint.x) < d) {
-            strip.push_back(P[i]);
+// Invariante do laço: aux_[lo..fim) guarda, em ordem de y, os itens já vistos de porY_[lo..hi) a menos de d da reta x = xMeio.
+// Complexidade: Θ(hi - lo) de tempo.
+int Busca::faixa(int lo, int hi, double xMeio, double d) {
+    int fim = lo;
+    for (int k = lo; k < hi; ++k) {
+        if (std::abs(itens_[porY_[k]].x - xMeio) < d) {
+            aux_[fim++] = porY_[k];
         }
     }
-
-    return menorDouble(d, stripClosest(strip, static_cast<int>(strip.size()), d));
+    return fim;
 }
 
-// Ordena os pontos por x usando mergesort e inicia a busca recursiva do par mais proximo.
-double closest(const vector<Point>& P, int n) {
-    if (n < 2) {
-        return 1e18;
+// Comparação na faixa até a diferença de y passar de δ:
+// WEISS, Mark Allen. Data structures and algorithm analysis in C++. 4. ed. Boston: Pearson, 2014.
+// Invariante do laço: atual é o par mais próximo entre o par das metades e os pares de aux_[lo..i] já comparados.
+// Complexidade: Θ(fim - lo) de tempo, porque cada item da faixa se compara com no máximo 7 seguintes.
+Par Busca::naFaixa(int lo, int fim, Par atual) const {
+    for (int i = lo; i < fim; ++i) {
+        for (int j = i + 1; j < fim && itens_[aux_[j]].y - itens_[aux_[i]].y < atual.distancia; ++j) {
+            atual = melhor(atual, {aux_[i], aux_[j], distancia(itens_[aux_[i]], itens_[aux_[j]])});
+        }
     }
+    return atual;
+}
 
-    vector<Point> px(P.begin(), P.begin() + n);
-    mergeSort(px, 0, n - 1, [](const Point& a, const Point& b) {
-        return a.x < b.x;
-    });
+// Invariante da recursão: na entrada e na saída, porY_[lo..hi) tem os itens de porX_[lo..hi) em ordem de y,
+// e o retorno é o par mais próximo entre eles.
+// Complexidade: T(k) = 2T(k/2) + Θ(k), com k = hi - lo.
+Par Busca::resolver(int lo, int hi) {
+    if (hi - lo <= 3) {
+        return forcaBruta(itens_, porX_, lo, hi);
+    }
+    const int meio = lo + (hi - lo) / 2;
+    const double xMeio = itens_[porX_[meio]].x;
+    dividir(lo, meio, hi);
+    const Par d = melhor(resolver(lo, meio), resolver(meio, hi));
+    detalhe::intercalar(porY_, aux_, lo, meio - 1, hi - 1, [this](int a, int b) { return itens_[a].y < itens_[b].y; });
+    return naFaixa(lo, faixa(lo, hi, xMeio, d.distancia), d);
+}
 
-    return closestUtil(px, n);
+}
+
+Par parForcaBruta(const std::vector<Item>& itens) {
+    const int n = itens.size();
+    return forcaBruta(itens, indices(n), 0, n);
+}
+
+Par parMaisProximo(const std::vector<Item>& itens) {
+    Busca busca(itens);
+    return busca.resolver(0, itens.size());
 }
