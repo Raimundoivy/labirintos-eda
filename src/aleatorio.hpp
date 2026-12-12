@@ -1,36 +1,30 @@
-#ifndef ALEATORIO_HPP
-#define ALEATORIO_HPP
+#pragma once
 
-#include <random>
-#include <vector>
 #include <cstdint>
+#include <random>
+#include <utility>
+#include <vector>
 
 class Aleatorio {
-    private:
-    std::mt19937 rng;
+private:
+    std::mt19937 gerador;
 
-    public:
-    Aleatorio(uint32_t semente) : rng(semente) {};
+public:
+    explicit Aleatorio(uint32_t semente) : gerador(semente) {}
 
     uint32_t proximo(uint32_t n) {
-        return rng() % n;
+        return gerador() % n;
     }
 
+    // Embaralhamento de Fisher–Yates:
+    // CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022.
+    // Invariante do laço: lista[0..i-1] guarda os i primeiros elementos já sorteados, que não mudam mais.
+    // Complexidade: O(n) de tempo.
     template <typename T>
-    void trocar(T &x, T &y){
-        T temp = x;
-        x = y;
-        y = temp;
-    };
-
-    template <typename T>
-    void embaralharFY(std::vector<T> &lista){
-        for (int i = static_cast<int>(lista.size()) - 1; i > 0; i--) {
-            uint32_t j = proximo(static_cast<uint32_t>(i + 1));
-            trocar(lista[i], lista[j]);
+    void embaralharFY(std::vector<T>& lista) {
+        const uint32_t n = static_cast<uint32_t>(lista.size());
+        for (uint32_t i = 0; i + 1 < n; ++i) {
+            std::swap(lista[i], lista[i + proximo(n - i)]);
         }
-    };
-
+    }
 };
-
-#endif

@@ -1,29 +1,24 @@
-#ifndef UNIONFIND_HPP
-#define UNIONFIND_HPP
+#pragma once
 
 #include <vector>
 
-using namespace std;
-
 class UnionFindIngenuo {
-    private:
-    vector<int> representante;
+private:
+    std::vector<int> pai;
 
-    public:
-    UnionFindIngenuo(int n);
+public:
+    explicit UnionFindIngenuo(int n);
     int findSet(int x);
-    bool unionFind(int x, int y);
+    bool unionSet(int x, int y);
 };
 
 class UnionFindOtimizado {
-    private:
-    vector<int> representante;
-    vector<int> tamanho;
+private:
+    std::vector<int> pai;
+    std::vector<int> rank;
 
-    public:
-    UnionFindOtimizado(int n);
+public:
+    explicit UnionFindOtimizado(int n);
     int findSet(int x);
-    bool unionFind(int x, int y);
+    bool unionSet(int x, int y);
 };
-
-#endif
