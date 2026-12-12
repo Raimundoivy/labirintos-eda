@@ -20,19 +20,21 @@ const int ITENS_DIVISAO[] = {500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 1
 
 Grade gradeAleatoria(int lado, unsigned semente) {
     std::mt19937 gerador(semente);
-    std::uniform_int_distribution<int> moeda(0, 9);
     Grade grade(lado, std::vector<int>(lado));
     for (std::vector<int>& linha : grade) {
         for (int& valor : linha) {
-            valor = moeda(gerador);
+            valor = gerador() % 10;
         }
     }
     return grade;
 }
 
+double coordenada(std::mt19937& gerador) {
+    return gerador() / 4294967296.0 * 1e6;
+}
+
 std::vector<Item> itensAleatorios(int n, unsigned semente) {
     std::mt19937 gerador(semente);
-    std::uniform_real_distribution<double> coordenada(0.0, 1e6);
     std::vector<Item> itens(n);
     for (Item& item : itens) {
         item = {coordenada(gerador), coordenada(gerador)};
