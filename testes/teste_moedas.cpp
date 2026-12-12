@@ -42,12 +42,11 @@ void testaGrade3x3() {
 
 void testa50GradesAleatorias() {
     std::mt19937 gerador(42);
-    std::uniform_int_distribution<int> moeda(0, 9);
     for (int t = 0; t < 50; ++t) {
         std::vector<std::vector<int>> grade(4, std::vector<int>(4));
         for (auto& linha : grade) {
             for (int& v : linha) {
-                v = moeda(gerador);
+                v = gerador() % 10;
             }
         }
         std::vector<Posicao> rota;
