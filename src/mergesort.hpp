@@ -1,56 +1,65 @@
-#pragma once
+#ifndef MERGESORT_HPP
+#define MERGESORT_HPP
 
-#include <algorithm>
-#include <utility>
 #include <vector>
-#include <functional>
 
-namespace detalhe {
+using namespace std;
 
-// Invariante do laço: v[lo..k-1] é a intercalação, em ordem, de aux[lo..i-1] e aux[meio+1..j-1],
-// cada um desses itens não é maior que os restantes de aux, e no empate o item da metade esquerda vem antes, o que deixa a ordenação estável.
-// Complexidade: Θ(hi - lo + 1) de tempo.
-template <typename T, typename Compare>
-void intercalar(std::vector<T>& v, std::vector<T>& aux, int lo, int meio, int hi, Compare comp) {
-    std::move(v.begin() + lo, v.begin() + hi + 1, aux.begin() + lo);
+// Comparador
+template <typename T>
+struct MenorPadrao {
+    bool operator()(const T& a, const T& b) const {
+        return a < b;
+    }
+};
 
-    int i = lo;
-    int j = meio + 1;
-    int k = lo;
+// referencias base: https://blog.ycshao.com/2012/01/17/c-implementation-of-merge-sort/
+// e https://stackoverflow.com/questions/49534791/how-to-add-a-comparator-to-a-custom-sort-function
+//Mergesort com comparador
+template <typename T, typename Compare = MenorPadrao<T>>
+void merge(vector<T>& arr, int left, int mid, int right, const Compare& comp = Compare{}) {
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
 
-    while (i <= meio && j <= hi) {
-        if (!comp(aux[j], aux[i])) {
-            v[k++] = std::move(aux[i++]);
+    vector<T> L(n1), R(n2);
+    for (int i = 0; i < n1; ++i) {
+        L[i] = arr[left + i];
+    }
+    for (int j = 0; j < n2; ++j) {
+        R[j] = arr[mid + 1 + j];
+    }
+
+    int i = 0;
+    int j = 0;
+    int k = left;
+
+    while (i < n1 && j < n2) {
+        if (comp(R[j], L[i])) {
+            arr[k++] = R[j++];
         } else {
-            v[k++] = std::move(aux[j++]);
+            arr[k++] = L[i++];
         }
     }
 
-    std::move(aux.begin() + i, aux.begin() + meio + 1, v.begin() + k);
-    std::move(aux.begin() + j, aux.begin() + hi + 1, v.begin() + k);
+    while (i < n1) {
+        arr[k++] = L[i++];
+    }
+
+    while (j < n2) {
+        arr[k++] = R[j++];
+    }
 }
 
-// Invariante da recursão: ao voltar, v[lo..hi] está em ordem e mantém a ordem dos itens iguais.
-// Complexidade: T(n) = 2T(n/2) + Θ(n), ou seja, Θ(n lg n) de tempo e Θ(n) de espaço em aux.
-template <typename T, typename Compare>
-void mergesort(std::vector<T>& v, std::vector<T>& aux, int lo, int hi, Compare comp) {
-    if (hi <= lo) {
+template <typename T, typename Compare = MenorPadrao<T>>
+void mergeSort(vector<T>& arr, int left, int right, const Compare& comp = Compare{}) {
+    if (left >= right) {
         return;
     }
 
-    int meio = lo + (hi - lo) / 2;
-    mergesort(v, aux, lo, meio, comp);
-    mergesort(v, aux, meio + 1, hi, comp);
-    intercalar(v, aux, lo, meio, hi, comp);
+    int mid = left + (right - left) / 2;
+    mergeSort(arr, left, mid, comp);
+    mergeSort(arr, mid + 1, right, comp);
+    merge(arr, left, mid, right, comp);
 }
 
-}
-
-// Complexidade: Θ(n lg n) de tempo e Θ(n) de espaço.
-template <typename T, typename Compare = std::less<T>>
-void mergesort(std::vector<T>& v, Compare comp = Compare{}) {
-    if (!v.empty()) {
-        std::vector<T> aux(v.size());
-        detalhe::mergesort(v, aux, 0, v.size() - 1, comp);
-    }
-}
+#endif
