@@ -1,12 +1,11 @@
 #include "union_find.hpp"
 #include <cassert>
-#include <chrono>
 #include <iostream>
 
 //Teste para lógica de Union-find com os dois tipos vvv
 
 template <typename UF>
-void testarLogica(const std::string& nome) {
+void testarLogica() {
     UF uf(6);
 
     assert(uf.findSet(0) != uf.findSet(1));
@@ -27,8 +26,8 @@ void testarLogica(const std::string& nome) {
 }
 
 int main() {
-    testarLogica<UnionFindIngenuo>("UnionFindIngenuo");
-    testarLogica<UnionFindOtimizado>("UnionFindOtimizado");
+    testarLogica<UnionFindIngenuo>();
+    testarLogica<UnionFindOtimizado>();
 
     std::cout << "teste_union_find: ok\n";
     return 0;
