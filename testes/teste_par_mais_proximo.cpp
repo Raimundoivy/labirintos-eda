@@ -39,11 +39,10 @@ void testaMesmoX() {
 
 void testaAleatoriosContraForcaBruta() {
     std::mt19937 gerador(42);
-    std::uniform_int_distribution<int> coordenada(0, 50);
     for (int n = 2; n <= 300; ++n) {
         std::vector<Item> itens(n);
         for (Item& item : itens) {
-            item = {static_cast<double>(coordenada(gerador)), static_cast<double>(coordenada(gerador))};
+            item = {static_cast<double>(gerador() % 51), static_cast<double>(gerador() % 51)};
         }
         const Par par = parMaisProximo(itens);
         conferir(itens, par);
