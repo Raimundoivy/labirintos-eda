@@ -59,7 +59,7 @@ void testaParametros() {
 }
 
 void testaMenu() {
-    digitar("abc\n9\n6\n4\n3\n4\n42\nr\n6\n0\n");
+    digitar("abc\n99\n6\n4\n3\n4\n42\nr\n6\n0\n");
     saida.str("");
     programa();
     const std::string tela = saida.str();
@@ -67,6 +67,19 @@ void testaMenu() {
     assert(tela.find("opção inválida") != std::string::npos);
     assert(tela.find("carregue ou gere um labirinto antes") != std::string::npos);
     assert(tela.find("Caminho mais curto E -> S:") != std::string::npos);
+}
+
+void testaArquivosDoRf6eDoRf7() {
+    digitar("8\ndados/moedas.txt\n9\ndados/loja.txt\n9\ndados/limites/troco_impossivel.txt\n10\ndados/itens.txt\n8\nfalta.txt\n0\n");
+    saida.str("");
+    programa();
+    const std::string tela = saida.str();
+    assert(tela.find("> rota de moedas pela PD: 15\n> (0, 0) (1, 0) (1, 1) (2, 1) (2, 2)") != std::string::npos);
+    assert(tela.find("> rota de moedas pela recursiva ingênua: 15") != std::string::npos);
+    assert(tela.find("> troco de 6: PD 2 moedas, guloso 3 moedas") != std::string::npos);
+    assert(tela.find("> troco de 5: PD impossível, guloso impossível") != std::string::npos);
+    assert(tela.find("> item 2 (5, 4) e item 5 (5.5, 3)") != std::string::npos);
+    assert(tela.find("arquivo recusado: não foi possível abrir o arquivo") != std::string::npos);
 }
 
 }
@@ -78,6 +91,7 @@ int main() {
     testaLinhaSeguinte();
     testaParametros();
     testaMenu();
+    testaArquivosDoRf6eDoRf7();
     std::cin.rdbuf(teclado);
     std::cout.rdbuf(tela);
     std::cout << "teste_menu: ok\n";
