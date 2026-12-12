@@ -17,8 +17,8 @@ void testaCicloFeitoAMao() {
     assert(r.inalcancavel == -1);
 }
 
-void testaIterativaEm1000x1000() {
-    const Labirinto lab = gerarDfsIterativa(1000, 1000, 42);
+void testaIterativaEm2000x2000() {
+    const Labirinto lab = gerarDfsIterativa(2000, 2000, 42);
     assert(verificar(lab).perfeito());
 }
 
@@ -26,7 +26,7 @@ void testaIterativaEm1000x1000() {
 
 int main() {
     testaCicloFeitoAMao();
-    testaIterativaEm1000x1000();
+    testaIterativaEm2000x2000();
     std::cout << "teste_dfs: ok\n";
     return 0;
 }
