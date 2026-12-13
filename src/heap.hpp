@@ -140,11 +140,6 @@ class Heap{
     const std::vector<T>& dados() const {
         return lista;
     }
-    
-    int tamanho() const { return heap.tamanho(); } 
-    
-    bool vazio() const { return heap.vazia(); }
 };
-
 
 #endif
