@@ -9,14 +9,26 @@
 template <typename T, typename Comp = std::greater<T>>
 
 class Heap{
+    public:
+    using Observador = std::function<void(const T&, int)>;
+
     private:
     std::vector<T> lista;
     Comp comp;
+    Observador aoMover;
 
-    void trocar(T &x, T &y){
-        T temp = x;
-        x = y;
-        y = temp;
+    void notificar(int pos) {
+        if (aoMover) {
+            aoMover(lista[pos], pos);
+        }
+    }
+
+    void trocar(int i, int j) {
+        T temp = std::move(lista[i]);
+        lista[i] = std::move(lista[j]);
+        lista[j] = std::move(temp);
+        notificar(i);
+        notificar(j);
     }
 
     void corrigeHeapDescendo(int pos, int fim) {
@@ -32,7 +44,7 @@ class Heap{
         }
 
         if (melhor != pos) {
-            trocar(lista[pos], lista[melhor]);
+            trocar(pos, melhor);
             corrigeHeapDescendo(melhor, fim);
         }
     }
@@ -41,7 +53,7 @@ class Heap{
         if (pos > 0) {
             int pai = (pos - 1) / 2;
             if (comp(lista[pos], lista[pai])) {
-                trocar(lista[pos], lista[pai]);
+                trocar(pos, pai);
                 corrigeHeapSubindo(pai);
             }
         }
@@ -53,17 +65,21 @@ class Heap{
     }
 
     Heap() = default;
-
+    
     int tamanho() const {
         return static_cast<int>(lista.size());
     }
 
     void inserir(T x) {
         lista.push_back(x);
+        notificar(tamanho() - 1);
         corrigeHeapSubindo(tamanho() - 1);
     }
 
     void constroiHeap(){
+        for (int i = 0; i < tamanho(); ++i) {
+            notificar(i);
+        }
         for (int i = tamanho() / 2 - 1; i >= 0; i--) {
             corrigeHeapDescendo(i, tamanho());
         }
@@ -73,17 +89,32 @@ class Heap{
         if (vazia()) {
             throw std::out_of_range("Heap vazia");
         }
-        T elemento = lista[0];
-        trocar(lista[0], lista[tamanho()-1]);
-        lista.pop_back();
-        if (!vazia()) corrigeHeapDescendo(0, tamanho());
+        T elemento = std::move(lista[0]);
+        if (tamanho() > 1) {
+            lista[0] = std::move(lista.back());
+            lista.pop_back();
+            notificar(0);
+            corrigeHeapDescendo(0, tamanho());
+        } else {
+            lista.pop_back();
+        }
         return elemento;
+    }
+
+    void atualizar(int pos, const T& novoValor) {
+        if (pos < 0 || pos >= tamanho()) {
+            throw std::out_of_range("Indice invalido na heap");
+        }
+        lista[pos] = novoValor;
+        notificar(pos);
+        corrigeHeapSubindo(pos);
+        corrigeHeapDescendo(pos, tamanho());
     }
 
     void heapSort(){
         constroiHeap();
         for (int i = tamanho() - 1; i > 0 ; i--){
-            trocar(lista[0], lista[i]);
+            trocar(0, i);
             corrigeHeapDescendo(0, i);
         }
     }
@@ -97,6 +128,13 @@ class Heap{
             throw std::out_of_range("Heap vazia");
         }
         return lista[0];
+    }
+
+    const T& em(int pos) const {
+        if (pos < 0 || pos >= tamanho()) {
+            throw std::out_of_range("Indice invalido na heap");
+        }
+        return lista[pos];
     }
 
     const std::vector<T>& dados() const {
