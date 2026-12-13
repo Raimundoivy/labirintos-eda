@@ -5,6 +5,8 @@
 
 namespace {
 
+// Invariante do laço: vizinhas[0..n-1] são as não visitadas entre as i primeiras vizinhas de v.
+// Complexidade: O(1) de tempo, porque v tem no máximo 4 vizinhas.
 int sortearNaoVisitada(const Grafo& g, int v, const std::vector<char>& visitado, std::mt19937& gerador) {
     int vizinhas[4];
     const int k = g.vizinhasNaGrade(v, vizinhas);

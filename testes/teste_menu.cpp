@@ -105,6 +105,15 @@ void testaComparacao() {
     assert(tela.find(recusa) != std::string::npos);
 }
 
+void testaOrdenacaoNoMenu() {
+    digitar("14\ndados/limites/itens_repetidos.txt\n0\n");
+    saida.str("");
+    programa();
+    const std::string tela = saida.str();
+    assert(tela.find("> itens em ordem crescente de x: item 1 (1, 1) item 3 (1, 1) item 2 (3, 2) item 4 (7, 5)") !=
+           std::string::npos);
+}
+
 }
 
 int main() {
@@ -117,6 +126,7 @@ int main() {
     testaArquivosDoRf6eDoRf7();
     testaKruskalNoMenu();
     testaComparacao();
+    testaOrdenacaoNoMenu();
     std::cin.rdbuf(teclado);
     std::cout.rdbuf(tela);
     std::cout << "teste_menu: ok\n";
