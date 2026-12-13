@@ -33,6 +33,8 @@ class Ranking {
     std::vector<Jogador> top10() const;
     std::vector<Jogador> rankingCompleto() const;
     bool carregarArquivo(const std::string& caminho, std::string& erro);  
+    int tamanho() const { return heap.tamanho(); } 
+    bool vazio() const { return heap.vazia(); }
 };
 
 #endif
