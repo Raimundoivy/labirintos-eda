@@ -1,60 +1,53 @@
 #include "union_find.hpp"
 
-#include <utility>
+//Union-find ingênuo vindo do hpp
+UnionFindIngenuo :: UnionFindIngenuo(int n) : representante(n) {
+    for (int i = 0; i < n; i++) representante[i] = i;
+};
 
-UnionFindIngenuo::UnionFindIngenuo(int n) : pai(n) {
-    for (int i = 0; i < n; ++i) {
-        pai[i] = i;
-    }
-}
-
-// Invariante do laço: x está no caminho do elemento pedido até a raiz da árvore dele.
-// Complexidade: O(n) no pior caso, com a árvore numa cadeia.
-int UnionFindIngenuo::findSet(int x) {
-    while (pai[x] != x) {
-        x = pai[x];
+int UnionFindIngenuo :: findSet(int x) {
+    while (representante[x] != x){
+        x = representante[x];
     }
     return x;
-}
+};
 
-// Complexidade: O(n) no pior caso, pelas duas buscas.
-bool UnionFindIngenuo::unionSet(int x, int y) {
-    const int rx = findSet(x);
-    const int ry = findSet(y);
-    if (rx == ry) {
-        return false;
-    }
-    pai[rx] = ry;
-    return true;
-}
-
-UnionFindOtimizado::UnionFindOtimizado(int n) : pai(n), rank(n) {
-    for (int i = 0; i < n; ++i) {
-        pai[i] = i;
-    }
-}
-
-// Complexidade: O(lg n) no pior caso, porque a união por rank limita a altura da árvore.
-int UnionFindOtimizado::findSet(int x) {
-    if (pai[x] != x) {
-        pai[x] = findSet(pai[x]);
-    }
-    return pai[x];
-}
-
-// Complexidade: O(lg n) no pior caso, pelas duas buscas.
-bool UnionFindOtimizado::unionSet(int x, int y) {
+bool UnionFindIngenuo :: unionFind(int x, int y) {
     int rx = findSet(x);
     int ry = findSet(y);
-    if (rx == ry) {
-        return false;
+
+    if (rx == ry) return false;
+
+    representante[rx] = ry;
+    return true;
+};
+
+///////////////////////////////////////
+
+UnionFindOtimizado :: UnionFindOtimizado(int n) : representante(n), rank(n, 1) {
+    for (int i = 0; i < n; i++) representante[i] = i;
+};
+
+int UnionFindOtimizado :: findSet(int x){
+    if (representante[x] != x) {
+        representante[x] = findSet(representante[x]);
     }
-    if (rank[rx] > rank[ry]) {
-        std::swap(rx, ry);
-    }
-    pai[rx] = ry;
-    if (rank[rx] == rank[ry]) {
-        ++rank[ry];
+    return representante[x];
+};
+
+bool UnionFindOtimizado :: unionFind(int x, int y) {
+    int rx = findSet(x);
+    int ry = findSet(y);
+
+    if (rx == ry) return false;
+
+    if (rank[rx] < rank[ry]) {
+        representante[rx] = ry;      
+        rank[ry] += rank[rx];  
+    } else {
+        representante[ry] = rx;      
+        rank[rx] += rank[ry];  
     }
     return true;
-}
+};
+
