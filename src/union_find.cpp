@@ -42,11 +42,12 @@ bool UnionFindOtimizado :: unionFind(int x, int y) {
     if (rx == ry) return false;
 
     if (rank[rx] < rank[ry]) {
-        representante[rx] = ry;      
-        rank[ry] += rank[rx];  
+        representante[rx] = ry; 
+    } else if (rank[rx] > rank[ry]){
+        representante[ry] = rx;
     } else {
-        representante[ry] = rx;      
-        rank[rx] += rank[ry];  
+        representante[ry] = rx;
+        rank[rx]++;
     }
     return true;
 };
