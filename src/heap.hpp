@@ -60,11 +60,11 @@ class Heap{
     }
 
     public:
-    Heap(const std::vector<T> &l) : lista(l) {
+    Heap(Observador obs = nullptr) : aoMover(std::move(obs)) {}
+
+    Heap(const std::vector<T>& l, Observador obs = nullptr) : lista(l), aoMover(std::move(obs)) {
         constroiHeap();
     }
-
-    Heap() = default;
     
     int tamanho() const {
         return static_cast<int>(lista.size());
@@ -140,7 +140,10 @@ class Heap{
     const std::vector<T>& dados() const {
         return lista;
     }
+    
+    int tamanho() const { return heap.tamanho(); } 
+    
+    bool vazio() const { return heap.vazia(); }
 };
-
 
 #endif
