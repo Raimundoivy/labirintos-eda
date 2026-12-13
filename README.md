@@ -1,6 +1,6 @@
 # Labirinto EDA
 
-Projeto C da disciplina de Estrutura de Dados e Algoritmos, 3º período de Ciência da Computação do IFAM.
+Projeto C da disciplina de Estrutura de Dados Avançada, 3º período de Ciência da Computação do IFAM.
 
 ## Como compilar
 
