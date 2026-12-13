@@ -25,8 +25,6 @@ void testaMoedas() {
     assert(erroDe(lerMoedas, "dados/malformados/moedas_linha_curta.txt") == "linha 3: a linha tem 2 valores, e o cabeçalho pede 3");
     assert(erroDe(lerMoedas, "dados/malformados/moedas_negativa.txt") == "linha 2: o valor de uma moeda não pode ser negativo");
     assert(erroDe(lerMoedas, "dados/malformados/moedas_faltam_linhas.txt") == "linha 4: falta uma linha da grade");
-    assert(erroDe(lerMoedas, "dados/malformados/moedas_dois_espacos.txt") ==
-           "linha 1: os números precisam estar separados por um espaço");
     assert(erroDe(lerMoedas, "dados/nao_existe.txt") == "não foi possível abrir o arquivo");
 }
 

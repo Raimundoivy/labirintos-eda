@@ -27,7 +27,9 @@ void testa1x1SoComASaida() {
 void testaSalaAberta() {
     const Labirinto lab = carregarLabirinto("dados/limites/sala_aberta.txt");
     const std::vector<int> caminho = caminhoAte(bfs(lab), lab.saida);
-    assert(lab.grafo.numArestas() == 4);
+    for (int v = 0; v < lab.grafo.numVertices(); ++v) {
+        assert(lab.grafo.grau(v) == 2);
+    }
     assert(verificar(lab).ciclo.size() == 4);
     assert(caminho.size() == 3);
 }

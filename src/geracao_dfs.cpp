@@ -20,8 +20,6 @@ int sortearNaoVisitada(const Grafo& g, int v, const std::vector<char>& visitado,
     return vizinhas[gerador() % n];
 }
 
-// Geração por DFS com volta atrás no beco:
-// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011.
 // Invariante do laço: as células visitadas e as passagens abertas formam uma árvore,
 // e as chamadas abertas guardam o caminho da entrada até v.
 // Complexidade: O(L * C) de tempo no total das chamadas.
@@ -45,8 +43,6 @@ Labirinto gerarDfsRecursiva(int linhas, int colunas, unsigned semente) {
     return lab;
 }
 
-// DFS iterativa com pilha explícita:
-// MORIN, Pat. Open data structures: an introduction. Edmonton: AU Press, 2013.
 // Invariante do laço: a pilha guarda o caminho da entrada até a célula do topo,
 // e as células visitadas e as passagens abertas formam uma árvore.
 // Complexidade: O(L * C) de tempo e de espaço.

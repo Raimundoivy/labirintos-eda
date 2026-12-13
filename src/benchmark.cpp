@@ -98,13 +98,12 @@ Medida medir(const Serie& serie, int t, Instancia (*gerar)(int, unsigned), void 
 
 class Experimentos {
 public:
-    Experimentos(std::ostream& andamento, std::vector<Medida>& medidas) : andamento_(andamento), medidas_(medidas) {}
+    explicit Experimentos(std::vector<Medida>& medidas) : medidas_(medidas) {}
 
     template <typename Instancia, std::size_t K>
     void rodar(const Serie& serie, const int (&tamanhos)[K], Instancia (*gerar)(int, unsigned), void (*algoritmo)(const Instancia&));
 
 private:
-    std::ostream& andamento_;
     std::vector<Medida>& medidas_;
 };
 
@@ -112,10 +111,7 @@ private:
 template <typename Instancia, std::size_t K>
 void Experimentos::rodar(const Serie& serie, const int (&tamanhos)[K], Instancia (*gerar)(int, unsigned), void (*algoritmo)(const Instancia&)) {
     for (int t : tamanhos) {
-        const Medida m = medir(serie, t, gerar, algoritmo);
-        andamento_ << "> " << m.experimento << ", " << m.algoritmo << ", n = " << m.n << ": " << m.mediaMs << " ms, desvio de "
-                   << m.desvioMs << " ms\n";
-        medidas_.push_back(m);
+        medidas_.push_back(medir(serie, t, gerar, algoritmo));
     }
 }
 
@@ -135,9 +131,9 @@ Resumo resumir(const std::vector<double>& tempos) {
     return {media, std::sqrt(quadrados / (k - 1))};
 }
 
-std::vector<Medida> rodarExperimentos(std::ostream& andamento) {
+std::vector<Medida> rodarExperimentos() {
     std::vector<Medida> medidas;
-    Experimentos e(andamento, medidas);
+    Experimentos e(medidas);
     e.rodar({"E3", "moedas ingenua"}, LADOS_INGENUA, gradeAleatoria, rodarIngenua);
     e.rodar({"E3", "moedas PD"}, LADOS_PD, gradeAleatoria, rodarPD);
     e.rodar({"E4", "par forca bruta"}, ITENS_FORCA_BRUTA, itensAleatorios, rodarForcaBruta);

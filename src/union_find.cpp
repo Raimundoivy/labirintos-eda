@@ -34,8 +34,6 @@ UnionFindOtimizado::UnionFindOtimizado(int n) : pai(n), rank(n) {
     }
 }
 
-// Compressão de caminho:
-// CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022.
 // Complexidade: O(lg n) no pior caso, porque a união por rank limita a altura da árvore.
 int UnionFindOtimizado::findSet(int x) {
     if (pai[x] != x) {
@@ -44,8 +42,6 @@ int UnionFindOtimizado::findSet(int x) {
     return pai[x];
 }
 
-// União por rank:
-// CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022.
 // Complexidade: O(lg n) no pior caso, pelas duas buscas.
 bool UnionFindOtimizado::unionSet(int x, int y) {
     int rx = findSet(x);

@@ -26,7 +26,9 @@ void testaVariante(const std::string& nome, const std::string& texto) {
     std::ofstream(caminho) << texto;
     const Labirinto lab = carregarLabirinto(caminho);
     const Labirinto exemplo = carregarLabirinto(EXEMPLO);
-    assert(lab.grafo.numArestas() == exemplo.grafo.numArestas());
+    for (int v = 0; v < exemplo.grafo.numVertices(); ++v) {
+        assert(lab.grafo.grau(v) == exemplo.grafo.grau(v));
+    }
     assert(lab.entrada == exemplo.entrada && lab.saida == exemplo.saida);
 }
 
@@ -50,8 +52,6 @@ std::string erroDe(const std::string& caminho) {
     return "";
 }
 
-// Casos especiais e limites:
-// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011.
 void testaMalformados() {
     assert(erroDe("dados/malformados/sem_entrada.txt") == "falta a entrada E");
     assert(erroDe("dados/malformados/entrada_repetida.txt") == "linha 5: segunda entrada E na coluna 2");

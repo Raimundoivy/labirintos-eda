@@ -49,15 +49,10 @@ void reconstruirRota(const Tabela& dp, std::vector<Posicao>& rota) {
     std::reverse(rota.begin(), rota.end());
 }
 
-bool cabe(int moeda, int i) {
-    return moeda > 0 && moeda <= i;
-}
-
 }
 
 // Moedas ingênua. Complexidade: O(2^(L + C)) de tempo e O(L + C) de espaço.
 int rotaMoedasIngenua(const std::vector<std::vector<int>>& grade, int i, int j) {
-    if (grade.empty()) return 0;
     const int L = static_cast<int>(grade.size());
     const int C = static_cast<int>(grade[0].size());
     if (i >= L || j >= C) return FORA_DA_GRADE;
@@ -68,7 +63,6 @@ int rotaMoedasIngenua(const std::vector<std::vector<int>>& grade, int i, int j) 
 // Moedas PD. Complexidade: O(L * C) de tempo e de espaço.
 int rotaMoedasPD(const std::vector<std::vector<int>>& grade, std::vector<Posicao>& rota) {
     rota.clear();
-    if (grade.empty()) return 0;
     const Tabela dp = tabelaDeMoedas(grade);
     reconstruirRota(dp, rota);
     return dp.back().back();
@@ -77,13 +71,12 @@ int rotaMoedasPD(const std::vector<std::vector<int>>& grade, std::vector<Posicao
 // Troco PD. Devolve -1 quando não há troco.
 // Complexidade: O(valor * n) de tempo e O(valor) de espaço.
 int trocoPD(const std::vector<int>& moedas, int valor) {
-    if (valor < 0) return -1;
     const int limite = valor + 1;
     std::vector<int> dp(valor + 1, limite);
     dp[0] = 0;
     for (int i = 1; i <= valor; ++i) {
         for (int moeda : moedas) {
-            if (cabe(moeda, i)) {
+            if (moeda <= i) {
                 dp[i] = std::min(dp[i], dp[i - moeda] + 1);
             }
         }
@@ -94,16 +87,13 @@ int trocoPD(const std::vector<int>& moedas, int valor) {
 // Troco guloso: soma as moedas da maior para a menor. Devolve -1 quando sobra resto.
 // Complexidade: O(n log n) de tempo.
 int trocoGuloso(const std::vector<int>& moedas, int valor) {
-    if (valor < 0) return -1;
     std::vector<int> ord = moedas;
     mergesort(ord, std::greater<int>());
     int restante = valor;
     int total = 0;
     for (int m : ord) {
-        if (m > 0) {
-            total += restante / m;
-            restante %= m;
-        }
+        total += restante / m;
+        restante %= m;
     }
     return restante == 0 ? total : -1;
 }

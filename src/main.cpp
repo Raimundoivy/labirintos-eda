@@ -8,7 +8,6 @@
 
 #include <fstream>
 #include <iostream>
-#include <limits>
 #include <optional>
 #include <sstream>
 
@@ -22,26 +21,11 @@ bool ler(const char* pergunta, T& valor) {
         return false;
     }
     std::istringstream campos(linha);
-    if (campos >> valor && (campos >> std::ws).eof()) {
+    if (campos >> valor) {
         return true;
     }
     std::cout << "valor inválido\n";
     return false;
-}
-
-constexpr unsigned MAIOR_SEMENTE = std::numeric_limits<unsigned>::max();
-
-bool lerSemente(unsigned& semente) {
-    long long lida = 0;
-    if (!ler("semente: ", lida)) {
-        return false;
-    }
-    if (lida < 0 || lida > MAIOR_SEMENTE) {
-        std::cout << "a semente vai de 0 a " << MAIOR_SEMENTE << '\n';
-        return false;
-    }
-    semente = lida;
-    return true;
 }
 
 bool lerParametros(long long& L, long long& C, unsigned& semente) {
@@ -52,7 +36,7 @@ bool lerParametros(long long& L, long long& C, unsigned& semente) {
         std::cout << "L e C precisam ser maiores que zero, com até " << MAX_VERTICES << " células\n";
         return false;
     }
-    return lerSemente(semente);
+    return ler("semente: ", semente);
 }
 
 void mostrarCelula(const Grafo& g, int v) {
@@ -223,7 +207,7 @@ void benchmark(std::optional<Labirinto>&) {
         if (!csv) {
             throw ErroArquivo(0, "não foi possível criar o arquivo");
         }
-        gravarCsv(csv, rodarExperimentos(std::cout));
+        gravarCsv(csv, rodarExperimentos());
         std::cout << "> tempos gravados em " << caminho << '\n';
     });
 }

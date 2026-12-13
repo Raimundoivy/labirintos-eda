@@ -21,7 +21,6 @@ struct Resumo {
 // Complexidade: Θ(k) de tempo, com k tempos.
 Resumo resumir(const std::vector<double>& tempos);
 
-// Escreve em andamento uma linha por medida, enquanto roda.
-std::vector<Medida> rodarExperimentos(std::ostream& andamento);
+std::vector<Medida> rodarExperimentos();
 
 void gravarCsv(std::ostream& saida, const std::vector<Medida>& medidas);

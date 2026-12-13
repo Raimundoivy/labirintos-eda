@@ -33,32 +33,15 @@ Grafo::Grafo(int numLinhas, int numColunas) : Grade(numLinhas, numColunas) {
     grau_.resize(numVertices());
 }
 
-// Busca de v na lista de u:
-// CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022.
-// Invariante do laço: v não está nas posições 0 a k-1 do bloco de u.
-// Complexidade: O(grau(u)).
-int Grafo::posicao(int u, int v) const {
-    const int inicio = bloco(u);
-    for (int k = 0; k < grau_[u]; ++k) {
-        if (adj_[inicio + k] == v) {
-            return k;
-        }
-    }
-    return -1;
-}
-
-// Aresta nas listas de u e de v:
-// CORMEN, Thomas H.; LEISERSON, Charles E.; RIVEST, Ronald L.; STEIN, Clifford. Introduction to algorithms. 4. ed. Cambridge, MA: The MIT Press, 2022.
-// Complexidade: O(grau(u)).
+// Complexidade: O(1).
 void Grafo::inserirAresta(int u, int v) {
-    if (!adjacentesNaGrade(u, v) || posicao(u, v) != -1) {
+    if (!adjacentesNaGrade(u, v)) {
         return;
     }
     adj_[bloco(u) + grau_[u]] = v;
     ++grau_[u];
     adj_[bloco(v) + grau_[v]] = u;
     ++grau_[v];
-    ++arestas_;
 }
 
 Grafo::Vizinhos Grafo::vizinhos(int v) const {

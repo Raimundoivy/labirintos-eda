@@ -20,21 +20,20 @@ void testaExemplo3x3() {
     for (const auto& a : ARESTAS_3X3) {
         g.inserirAresta(a[0], a[1]);
     }
-    assert(g.numArestas() == 8);
     const int grauEsperado[] = {1, 2, 2, 2, 1, 2, 2, 2, 2};
     for (int v = 0; v < g.numVertices(); ++v) {
         assert(g.grau(v) == grauEsperado[v]);
     }
 }
 
-// Casos especiais e limites:
-// GOODRICH, Michael T.; TAMASSIA, Roberto; MOUNT, David M. Data structures and algorithms in C++. 2. ed. Hoboken: John Wiley & Sons, 2011.
 void testaArestasRecusadas() {
     Grafo g(3, 4);
     g.inserirAresta(0, 5);
     g.inserirAresta(3, 4);
     g.inserirAresta(0, 12);
-    assert(g.numArestas() == 0);
+    for (int v = 0; v < g.numVertices(); ++v) {
+        assert(g.grau(v) == 0);
+    }
 }
 
 }

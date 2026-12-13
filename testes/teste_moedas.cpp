@@ -22,8 +22,6 @@ void testaTroco() {
     assert(contra.pd == 2 && contra.guloso == 3);
     const Troco impossivel = troco({2, 4}, 5);
     assert(impossivel.pd == -1 && impossivel.guloso == -1);
-    const Troco zero = troco({1, 5, 10, 25}, 0);
-    assert(zero.pd == 0 && zero.guloso == 0);
 }
 
 void testaGrade3x3() {

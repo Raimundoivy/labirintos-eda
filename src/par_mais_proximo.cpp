@@ -63,8 +63,6 @@ Busca::Busca(const std::vector<Item>& itens)
     mergesort(porY_, [&itens](int a, int b) { return itens[a].y < itens[b].y; });
 }
 
-// Divisão de Q em QL e QR:
-// WEISS, Mark Allen. Data structures and algorithm analysis in C++. 4. ed. Boston: Pearson, 2014.
 // Invariante do laço: aux_[lo..e) e aux_[meio..d) guardam, em ordem de y, os itens já vistos de porY_[lo..hi)
 // com posição em x antes e depois de meio.
 // Complexidade: Θ(hi - lo) de tempo.
@@ -90,8 +88,6 @@ int Busca::faixa(int lo, int hi, double xMeio, double d) {
     return fim;
 }
 
-// Comparação na faixa até a diferença de y passar de δ:
-// WEISS, Mark Allen. Data structures and algorithm analysis in C++. 4. ed. Boston: Pearson, 2014.
 // Invariante do laço: atual é o par mais próximo entre o par das metades e os pares de aux_[lo..i] já comparados.
 // Complexidade: Θ(fim - lo) de tempo, porque cada item da faixa se compara com no máximo 7 seguintes.
 Par Busca::naFaixa(int lo, int fim, Par atual) const {
