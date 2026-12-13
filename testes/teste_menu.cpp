@@ -78,6 +78,33 @@ void testaArquivosDoRf6eDoRf7() {
     assert(tela.find("arquivo recusado: não foi possível abrir o arquivo") != std::string::npos);
 }
 
+std::string desenhoDoKruskal(unsigned semente) {
+    digitar("12\n6\n7\n" + std::to_string(semente) + "\n3\n0\n");
+    saida.str("");
+    programa();
+    return saida.str();
+}
+
+void testaKruskalNoMenu() {
+    const std::string primeira = desenhoDoKruskal(42);
+    const std::string repetida = desenhoDoKruskal(42);
+    const std::string outra = desenhoDoKruskal(43);
+    assert(primeira == repetida);
+    assert(primeira != outra);
+}
+
+void testaComparacao() {
+    digitar("13\n10\n10\n5\n13\n10\n10\n0\n0\n");
+    saida.str("");
+    programa();
+    const std::string tela = saida.str();
+    assert(tela.find("> Kruskal: caminho médio E -> S de ") != std::string::npos);
+    assert(tela.find("> DFS: caminho médio E -> S de ") != std::string::npos);
+    const std::string recusa = "L e C precisam ser maiores que zero, com até " + std::to_string(MAX_VERTICES) +
+                               " células, e as sementes, pelo menos 1";
+    assert(tela.find(recusa) != std::string::npos);
+}
+
 }
 
 int main() {
@@ -88,6 +115,8 @@ int main() {
     testaParametros();
     testaMenu();
     testaArquivosDoRf6eDoRf7();
+    testaKruskalNoMenu();
+    testaComparacao();
     std::cin.rdbuf(teclado);
     std::cout.rdbuf(tela);
     std::cout << "teste_menu: ok\n";
