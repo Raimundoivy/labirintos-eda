@@ -4,12 +4,16 @@
 
 namespace {
 
+// Invariante do laço: as células já percorridas de celulas têm a marca.
+// Complexidade: Θ(k) de tempo, para k células.
 void marcarCelulas(std::vector<std::string>& grade, const Grafo& g, const std::vector<int>& celulas, char marca) {
     for (int v : celulas) {
         celula(grade, g, v) = marca;
     }
 }
 
+// Invariante do laço: as passagens entre caminho[0] e caminho[k - 1] têm a marca do caminho.
+// Complexidade: Θ(p + i + m) de tempo, para p células no caminho, i itens e m moedas.
 void marcar(std::vector<std::string>& grade, const Labirinto& lab, const Marcas& marcas) {
     const Grafo& g = lab.grafo;
     marcarCelulas(grade, g, marcas.caminho, simbolo::CAMINHO);
@@ -43,6 +47,7 @@ std::vector<std::string> desenhar(const Labirinto& lab, const Marcas& marcas) {
     return grade;
 }
 
+// Invariante do laço: as linhas anteriores do desenho já estão na saída.
 // Complexidade: Θ(L * C) de tempo.
 void imprimir(std::ostream& saida, const std::vector<std::string>& desenho) {
     for (const std::string& linha : desenho) {

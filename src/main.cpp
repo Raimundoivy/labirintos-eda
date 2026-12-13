@@ -98,6 +98,8 @@ void gerarPorDfs(std::optional<Labirinto>& lab) {
     }
 }
 
+// Invariante do laço: as células de r.ciclo antes de v já estão na tela.
+// Complexidade: Θ(L * C) de tempo e de espaço, pela verificação.
 void verificarPerfeito(std::optional<Labirinto>& lab) {
     const Verificacao r = verificar(*lab);
     if (r.perfeito()) {
@@ -144,6 +146,8 @@ void saidaMaisDistante(std::optional<Labirinto>& lab) {
 
 constexpr int LIMITE_INGENUA = 24;
 
+// Invariante do laço: as posições da rota antes de p já estão na tela.
+// Complexidade: O(L * C) de tempo pela PD, e O(2^(L + C)) pela ingênua quando L + C ≤ 24.
 void mostrarRota(const std::vector<std::vector<int>>& grade) {
     std::vector<Posicao> rota;
     std::cout << "> rota de moedas pela PD: " << rotaMoedasPD(grade, rota) << "\n>";
@@ -166,6 +170,8 @@ std::string quantasMoedas(int quantidade) {
     return quantidade < 0 ? "impossível" : std::to_string(quantidade) + " moedas";
 }
 
+// Invariante do laço: os valores da loja antes de valor já têm o troco na tela.
+// Complexidade: O(k * (v * n + n lg n)) de tempo, para k valores, o maior valor v e n moedas.
 void mostrarTroco(const Loja& loja) {
     for (int valor : loja.valores) {
         std::cout << "> troco de " << valor << ": PD " << quantasMoedas(trocoPD(loja.moedas, valor)) << ", guloso "
@@ -201,6 +207,31 @@ void mostrarPar(const std::vector<Item>& itens) {
 
 void parDeItens(std::optional<Labirinto>&) {
     comArquivo([](const std::string& caminho) { mostrarPar(lerItens(caminho)); });
+}
+
+// Invariante do laço: ordem[0..i-1] são os índices de 0 a i - 1, na ordem do arquivo.
+// Complexidade: Θ(n lg n) de tempo e Θ(n) de espaço, pelo mergesort.
+std::vector<int> ordemPorX(const std::vector<Item>& itens) {
+    std::vector<int> ordem(itens.size());
+    for (std::size_t i = 0; i < ordem.size(); ++i) {
+        ordem[i] = i;
+    }
+    mergesort(ordem, [&itens](int a, int b) { return itens[a].x < itens[b].x; });
+    return ordem;
+}
+
+// Invariante do laço: os itens antes de i na ordem já estão na tela.
+// Complexidade: Θ(n lg n) de tempo e Θ(n) de espaço.
+void mostrarOrdenados(const std::vector<Item>& itens) {
+    std::cout << "> itens em ordem crescente de x:";
+    for (int i : ordemPorX(itens)) {
+        mostrarItem(itens, i);
+    }
+    std::cout << '\n';
+}
+
+void ordenarItens(std::optional<Labirinto>&) {
+    comArquivo([](const std::string& caminho) { mostrarOrdenados(lerItens(caminho)); });
 }
 
 void benchmark(std::optional<Labirinto>&) {
@@ -271,10 +302,13 @@ const Opcao OPCOES[] = {
     {"Benchmark, com os tempos num CSV", false, benchmark},
     {"Gerar labirinto por Kruskal", false, gerarPorKruskal},
     {"Comparar Kruskal e DFS", false, compararGeradores},
+    {"Ordenar itens pelo mergesort (itens.txt)", false, ordenarItens},
 };
 
 const int NUM_OPCOES = sizeof(OPCOES) / sizeof(OPCOES[0]);
 
+// Invariante do laço: as opções 1 a i já estão na tela.
+// Complexidade: Θ(n) de tempo, para n opções.
 void mostrarMenu() {
     std::cout << '\n';
     for (int i = 0; i < NUM_OPCOES; ++i) {
@@ -298,6 +332,8 @@ void executar(int opcao, std::optional<Labirinto>& lab) {
 
 }
 
+// Invariante do laço: lab está vazio ou guarda o labirinto da última opção que o carregou, gerou ou mudou.
+// Complexidade: Θ(n) de tempo por volta, para n opções, mais o custo da opção escolhida.
 int main() {
     std::optional<Labirinto> lab;
     int opcao = 0;
