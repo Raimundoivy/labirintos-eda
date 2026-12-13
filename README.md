@@ -1,7 +1,5 @@
 # Labirinto EDA
 
-Projeto C da disciplina de Estrutura de Dados Avançada, 3º período de Ciência da Computação do IFAM.
-
 ## Como compilar
 
 Você precisa do `g++` com suporte a C++17 e do `make`. Na raiz do repositório, rode:
