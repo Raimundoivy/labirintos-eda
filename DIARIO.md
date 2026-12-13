@@ -16,9 +16,11 @@
 
 ### Breno · 26/11
 
-- Fiz:
-- Erro:
-- Solução:
+### Breno · 26/11
+
+- Fiz: as estruturas de dados próprias sem STL para fila circular, pilha e ordenação (mergesort).
+- Erro: na fila circular, o índice de retirada avançava sem envolver a capacidade do vetor interno, causando acesso fora dos limites após várias operações.
+- Solução: apliquei aritmética modular (`(inicio + 1) % capacidade`) e redimensionamento ao atingir a capacidade máxima.
 
 ## Sprint 2 · 27/11 a 03/12
 
@@ -28,6 +30,11 @@
 - Erro: a DFS recursiva em 2000 × 2000 passa dos 8 MB da pilha de chamadas e para com falha de segmentação.
 - Solução: o menu aceita a recursiva só até 100 × 100 células e oferece a iterativa acima disso.
 
+### Breno · 03/12
+
+- Fiz: os algoritmos de coleta máxima de moedas na grade , o problema do troco, a primeira versão do par mais próximo e os leitores de moedas,loja e itens.
+- Erro: a primeira versão do par mais próximo reordenava a faixa central por `y` dentro de cada chamada recursiva em Θ(n log² n), além de manter marcas de conflito de merge em `moedas.cpp`.
+- Solução: os conflitos foram removidos e o algoritmo foi refatorado para manter índices pré-ordenados por `x` e `y`, atingindo Θ(n log n).
 ## Sprint 3 · 04/12 a 09/12
 
 ### Raimundo · 09/12
