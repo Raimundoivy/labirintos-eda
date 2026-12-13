@@ -1,0 +1,5 @@
+4
+Ana 150
+Beto 320
+Carla 150
+Diego 90
