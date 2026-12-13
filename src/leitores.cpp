@@ -41,16 +41,13 @@ Arquivo::Arquivo(const std::string& caminho) : arquivo_(caminho) {
 template <typename T>
 T Arquivo::numero(const std::string& campo) const {
     T valor{};
-    if (campo.empty()) {
-        recusar("os números precisam estar separados por um espaço");
-    }
     if (!converter(campo, valor)) {
         recusar("número inválido: " + campo);
     }
     return valor;
 }
 
-// Invariante do laço: campos guarda, em ordem, os campos de texto[0..inicio), separados por um espaço.
+// Invariante do laço: campos guarda, em ordem, os campos não vazios de texto[0..inicio), separados por espaços.
 // Complexidade: Θ(k) de tempo, com k caracteres na linha.
 std::vector<std::string> separar(std::string texto) {
     if (!texto.empty() && texto.back() == '\r') {
@@ -58,9 +55,11 @@ std::vector<std::string> separar(std::string texto) {
     }
     std::vector<std::string> campos;
     std::size_t inicio = 0;
-    while (!texto.empty() && inicio <= texto.size()) {
+    while (inicio < texto.size()) {
         const std::size_t fim = std::min(texto.find(' ', inicio), texto.size());
-        campos.push_back(texto.substr(inicio, fim - inicio));
+        if (fim > inicio) {
+            campos.push_back(texto.substr(inicio, fim - inicio));
+        }
         inicio = fim + 1;
     }
     return campos;
