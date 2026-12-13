@@ -5,6 +5,8 @@
 #include "leitores.hpp"
 #include "moedas.hpp"
 #include "benchmark.hpp"
+#include "kruskal.hpp"
+#include "comparacao.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -212,6 +214,43 @@ void benchmark(std::optional<Labirinto>&) {
     });
 }
 
+// Complexidade: O(L * C * lg(L * C)) de tempo e O(L * C) de espaço, pela ordenação das paredes.
+Labirinto gerarLabirintoKruskal(int linhas, int colunas, unsigned semente) {
+    Labirinto lab(linhas, colunas);
+    lab.grafo = gerarKruskal<UnionFindOtimizado>(linhas, colunas, semente);
+    return lab;
+}
+
+void gerarPorKruskal(std::optional<Labirinto>& lab) {
+    long long L = 0;
+    long long C = 0;
+    unsigned semente = 0;
+    if (lerParametros(L, C, semente)) {
+        lab = gerarLabirintoKruskal(L, C, semente);
+    }
+}
+
+void mostrarMedidas(const char* nome, const Medidas& m) {
+    std::cout << "> " << nome << ": caminho médio E -> S de " << m.caminhoMedio << " passos, " << m.becosMedios
+              << " becos sem saída em média\n";
+}
+
+void compararGeradores(std::optional<Labirinto>&) {
+    long long L = 0;
+    long long C = 0;
+    int sementes = 0;
+    if (!ler("L: ", L) || !ler("C: ", C) || !ler("sementes: ", sementes)) {
+        return;
+    }
+    if (!dimensoesValidas(L, C) || sementes < 1) {
+        std::cout << "L e C precisam ser maiores que zero, com até " << MAX_VERTICES
+                  << " células, e as sementes, pelo menos 1\n";
+        return;
+    }
+    mostrarMedidas("Kruskal", medir(gerarLabirintoKruskal, L, C, sementes));
+    mostrarMedidas("DFS", medir(gerarDfsIterativa, L, C, sementes));
+}
+
 struct Opcao {
     const char* nome;
     bool precisaLabirinto;
@@ -230,6 +269,8 @@ const Opcao OPCOES[] = {
     {"Troco mínimo na loja (loja.txt)", false, trocoMinimo},
     {"Par de itens mais próximos (itens.txt)", false, parDeItens},
     {"Benchmark, com os tempos num CSV", false, benchmark},
+    {"Gerar labirinto por Kruskal", false, gerarPorKruskal},
+    {"Comparar Kruskal e DFS", false, compararGeradores},
 };
 
 const int NUM_OPCOES = sizeof(OPCOES) / sizeof(OPCOES[0]);
