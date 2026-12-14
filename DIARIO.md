@@ -38,8 +38,8 @@
 
 ## Sprint 4 · 10/12 a 14/12
 
-### Raimundo · 13/12
+### Raimundo · 13 e 14/12
 
-- Fiz: o README com a compilação e o jogo, o teste da DFS iterativa em 2000 × 2000, a entrada do RF6, dos leitores, do par mais próximo e do benchmark na `main`, a geração por Kruskal, a comparação Kruskal × DFS, a ordenação dos itens pelo mergesort e o desenho com as moedas de `moedas.txt` e os itens de `itens.txt` no menu, os comentários de invariante e de complexidade que faltavam no desenho, na DFS e no menu, e a retirada do que o enunciado não pede, como as citações no código, o `make clean` e as validações extras do menu.
+- Fiz: o README com a compilação e o jogo, o teste da DFS iterativa em 2000 × 2000, a entrada do RF6, dos leitores, do par mais próximo e do benchmark na `main`, a geração por Kruskal, a comparação Kruskal × DFS, a ordenação dos itens pelo mergesort e o desenho com as moedas de `moedas.txt` e os itens de `itens.txt` no menu, o ranking de `jogadores.txt` e a partida simulada com `eventos.txt` no menu, os comentários de invariante e de complexidade que faltavam no desenho, na DFS e no menu, e a retirada do que o enunciado não pede, como as citações no código, o `make clean` e as validações extras do menu.
 - Erro: tirei o `-MMD -MP` e o `-include` dos `.d` do Makefile. Depois de mudar um `.hpp`, o `make` dizia que não havia nada a fazer, e o programa rodava com o código velho.
 - Solução: o `-MMD -MP` e o `-include` dos `.d` voltaram, e o `make` recompila todo `.cpp` que inclui o `.hpp` alterado.

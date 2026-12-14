@@ -123,6 +123,31 @@ void testaMoedasEItensNoDesenho() {
     assert(tela.find("o moedas.txt precisa ter o mesmo L e o mesmo C do labirinto") != std::string::npos);
 }
 
+void testaRankingNoMenu() {
+    digitar("16\ndados/jogadores.txt\n4\n3\n3\n400\n3\n9\n1\n2\n2\n5\n0\n16\ndados/malformados/jogadores_pontuacao.txt\n0\n");
+    saida.str("");
+    programa();
+    const std::string tela = saida.str();
+    assert(tela.find("> 1. Beto 320 (id 1)\n> 2. Ana 150 (id 0)\n> 3. Carla 150 (id 2)\n> 4. Diego 90 (id 3)\n") !=
+           std::string::npos);
+    assert(tela.find("> não há jogador com o id 9 no ranking") != std::string::npos);
+    assert(tela.find("> saiu Diego 400 (id 3)") != std::string::npos);
+    assert(tela.find("> saiu Beto 320 (id 1)") != std::string::npos);
+    assert(tela.find("> 1. Ana 150 (id 0)\n> 2. Carla 150 (id 2)\n") != std::string::npos);
+    assert(tela.find("arquivo recusado: Linha 3 malformada: esperado 'nome pontuacao'.") != std::string::npos);
+}
+
+void testaPartidaNoMenu() {
+    digitar("17\n1\ndados/exemplo_3x3.txt\n17\ndados/eventos.txt\n17\ndados/malformados/eventos_campos.txt\n0\n");
+    saida.str("");
+    programa();
+    const std::string tela = saida.str();
+    assert(tela.find("carregue ou gere um labirinto antes") != std::string::npos);
+    assert(tela.find("> chegou na saída em 4 turnos, com 3 eventos no mapa: 1 armadilhas, 1 melhoras e 0 dicas") !=
+           std::string::npos);
+    assert(tela.find("arquivo recusado: linha mal formatada no arquivo de eventos") != std::string::npos);
+}
+
 }
 
 int main() {
@@ -137,6 +162,8 @@ int main() {
     testaComparacao();
     testaOrdenacaoNoMenu();
     testaMoedasEItensNoDesenho();
+    testaRankingNoMenu();
+    testaPartidaNoMenu();
     std::cin.rdbuf(teclado);
     std::cout.rdbuf(tela);
     std::cout << "teste_menu: ok\n";
