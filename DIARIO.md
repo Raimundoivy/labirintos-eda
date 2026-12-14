@@ -16,11 +16,9 @@
 
 ### Breno · 26/11
 
-### Breno · 26/11
-
 - Fiz: as estruturas de dados próprias sem STL para fila circular, pilha e ordenação (mergesort).
 - Erro: na fila circular, o índice de retirada avançava sem envolver a capacidade do vetor interno, causando acesso fora dos limites após várias operações.
-- Solução: apliquei aritmética modular (`(inicio + 1) % capacidade`) e redimensionamento ao atingir a capacidade máxima.
+- Solução: apliquei aritmética modular (inicio + 1) % capacidade` e redimensionamento ao atingir a capacidade máxima.
 
 ## Sprint 2 · 27/11 a 03/12
 
@@ -33,8 +31,9 @@
 ### Breno · 03/12
 
 - Fiz: os algoritmos de coleta máxima de moedas na grade , o problema do troco, a primeira versão do par mais próximo e os leitores de moedas,loja e itens.
-- Erro: a primeira versão do par mais próximo reordenava a faixa central por `y` dentro de cada chamada recursiva em Θ(n log² n), além de manter marcas de conflito de merge em `moedas.cpp`.
-- Solução: os conflitos foram removidos e o algoritmo foi refatorado para manter índices pré-ordenados por `x` e `y`, atingindo Θ(n log n).
+- Erro: a primeira versão do par mais próximo reordenava a faixa central por y dentro de cada chamada recursiva em Θ(n log² n), além de manter marcas de conflito de merge em moedas.cpp.
+- Solução: os conflitos foram removidos e o algoritmo foi refatorado para manter índices pré-ordenados por x e y, atingindo Θ(n log n).
+
 ## Sprint 3 · 04/12 a 09/12
 
 ### Raimundo · 09/12
@@ -42,6 +41,12 @@
 - Fiz: a comparação dos geradores com os becos sem saída e o comprimento de E a S, os casos-limite do labirinto em `dados/limites/`, a recusa de entradas inválidas no menu e um par `.hpp`/`.cpp` por estrutura, como pede a regra técnica 2.
 - Erro: o labirinto 1 × 1 tem E e S na mesma célula, e o programa marcava essa célula com `@`. A seção 4 do enunciado só aceita `#`, espaço, `E` e `S`, e o arquivo salvo saía fora do formato.
 - Solução: o 1 × 1 se desenha e se grava com `E`, e a leitura recusa o `@` como caractere inválido.
+
+### Breno · 09/12
+
+- Fiz: o benchmark do RF9 com os experimentos E1 a E4, medindo com steady_clock e 5 sementes por tamanho, e o bench/graficos.py, que gera os gráficos de tempo e de razão tempo / f(n).
+- Erro: o E1 otimizado em 2000 × 2000 tinha média de 24.925 ms e desvio de 45.940 ms, contra 3.886 ms no E2, que roda o mesmo Kruskal. Uma execução travou e a razão tempo / (n lg n) subia do nada no último ponto. O E1 ingênuo travava ao rodar com mais de 4 tamanhos.
+- Solução: rodei o benchmark de novo e o desvio caiu para 135 ms. Pus os lados 50 e 70 no E1 ingênuo, para chegar a 6 tamanhos, e acrescentei o gráfico da razão tempo / n² do ingênuo.
 
 ## Sprint 4 · 10/12 a 14/12
 

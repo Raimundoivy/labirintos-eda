@@ -51,7 +51,7 @@ def plotar_tempo(series, algs_labels, titulo, saida_png):
     plt.close()
 
 
-def plotar_razoes(series, configs, titulo, saida_png):
+def plotar_razoes(series, configs, titulo, saida_png, escala_log=False):
     encontrou = False
     plt.figure(figsize=(8, 5))
     for alg, fn_teorica, rotulo in configs:
@@ -68,6 +68,8 @@ def plotar_razoes(series, configs, titulo, saida_png):
         return
 
     plt.xscale("log", base=2)
+    if escala_log:
+        plt.yscale("log")
     plt.xlabel("Tamanho da entrada (n)")
     plt.ylabel("Razão tempo / f(n)")
     plt.title(titulo)
@@ -98,8 +100,24 @@ def main():
     )
     plotar_razoes(
         series,
-        [("uf otimizado", lambda n: float(n), "UF Otimizado: tempo / n")],
-        "E1 — Razão Assintótica Union-Find",
+        [
+            ("uf ingenuo", lambda n: float(n * n), "UF Ingênuo: tempo / n²"),
+            ("uf otimizado", lambda n: n * math.log2(n), "UF Otimizado: tempo / (n lg n)"),
+        ],
+        "E1 — Razões Assintóticas Union-Find (eixo y logarítmico)",
+        os.path.join(pasta_bench, "e1_razao_comparacao.png"),
+        escala_log=True,
+    )
+    plotar_razoes(
+        series,
+        [("uf ingenuo", lambda n: float(n * n), "UF Ingênuo: tempo / n²")],
+        "E1 — Razão Assintótica Union-Find Ingênuo (tempo / n²)",
+        os.path.join(pasta_bench, "e1_razao_ingenua.png"),
+    )
+    plotar_razoes(
+        series,
+        [("uf otimizado", lambda n: n * math.log2(n), "UF Otimizado: tempo / (n lg n)")],
+        "E1 — Razão Assintótica Union-Find Otimizado (tempo / (n lg n))",
         os.path.join(pasta_bench, "e1_razao.png"),
     )
 
@@ -130,8 +148,9 @@ def main():
     plotar_razoes(
         series,
         [("moedas ingenua", caminhos_e3_ingenua, "Ingênua: tempo / C(L+C-2, L-1)")],
-        "E3 — Razão Assintótica da Versão Ingênua",
+        "E3 — Razão Assintótica da Versão Ingênua (eixo y logarítmico)",
         os.path.join(pasta_bench, "e3_razao_ingenua.png"),
+        escala_log=True,
     )
     plotar_razoes(
         series,
