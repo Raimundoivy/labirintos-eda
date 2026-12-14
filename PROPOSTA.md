@@ -1,33 +1,22 @@
-# Proposta de Projeto — Gerador e Solucionador de Labirintos (Projeto C)
+# Proposta do Projeto C: Gerador e Solucionador de Labirintos
 
-**Disciplina:** Estrutura de Dados Avançada (EDA) — Ciência da Computação, IFAM  
-**Equipe:** Antônio Kássio, Breno Daniel, Raimundo Nonato  
-**Período:** 23/11/2026 a 14/12/2026 (4 sprints)  
-**Repositório:** `https://github.com/Raimundoivy/labirintos-eda`
+Disciplina: Estrutura de Dados Avançada (EDA), Ciência da Computação, IFAM  
+Equipe: Antônio Kássio, Breno Daniel, Raimundo Nonato  
+Período: 23/11/2026 a 14/12/2026, em 4 sprints  
+Repositório: <https://github.com/Raimundoivy/labirintos-eda>
 
-## 1. Visão Geral e Objetivo
+## Modelagem do labirinto como grafo
 
-O projeto consiste no desenvolvimento, em **C++17**, de um sistema em modo texto (ASCII) que gera, valida, resolve e pontua labirintos perfeitos, integrando mecânicas de jogo (ranking de jogadores, fila de eventos por turno, rota de moedas, troco mínimo e busca de itens próximos) e um modo de benchmark para análise experimental de desempenho. Todas as estruturas de dados e algoritmos centrais (grafo por listas de adjacência, Union-Find, Heap binária, pilha e fila próprias para DFS/BFS, Mergesort estável, Programação Dinâmica e Divisão e Conquista) serão implementados do zero pela equipe, sem o uso de equivalentes prontos da STL nas partes avaliadas.
+Um labirinto de $L \times C$ células é um grafo não dirigido $G = (V, E)$. A célula $(i, j)$, com $0 \le i < L$ e $0 \le j < C$, é o vértice $v = i \cdot C + j$. O grafo tem $|V| = L \cdot C$ vértices. Há uma aresta entre duas células vizinhas ao norte, ao sul, a leste ou a oeste quando não há parede entre elas.
 
-## 2. Modelagem do Labirinto como Grafo
+Cada célula tem no máximo 4 vizinhas. Por isso, as listas de adjacência ficam num vetor só, com 4 posições por vértice. A matriz de $(2L + 1) \times (2C + 1)$ caracteres só serve para ler e gravar o arquivo e para desenhar o labirinto no terminal. Nela, `#` é parede, o espaço é passagem, `E` é a entrada, `S` é a saída e `.` é o caminho.
 
-O tabuleiro de dimensões $L \times C$ é modelado como um **grafo não-direcionado** $G = (V, E)$:
+O labirinto é perfeito quando $G$ é uma árvore, ou seja, um grafo conexo e sem ciclos. Uma árvore de $L \cdot C$ vértices tem $L \cdot C - 1$ passagens. Nesse caso, há um só caminho simples entre duas células quaisquer.
 
-* **Vértices ($V$):** cada célula $(i, j)$ corresponde ao vértice indexado por $v = i \cdot C + j$ ($0 \le i < L$, $0 \le j < C$), totalizando $|V| = L \cdot C$ vértices.
-* **Arestas ($E$):** existe uma aresta entre dois vizinhos ortogonais (norte, sul, leste, oeste) se, e somente se, não houver parede entre eles.
-* **Representação em memória:** as listas de adjacência são armazenadas em um bloco fixo de até 4 vizinhos por célula (evitando `std::vector<std::vector<int>>`). A matriz de caracteres $(2L + 1) \times (2C + 1)$ é utilizada exclusivamente para entrada/saída em arquivo e desenho ASCII no terminal (`#` parede, espaço passagem, `E` entrada, `S` saída, `.` caminho, `$` moeda e `*` item).
-* **Labirinto perfeito:** configura-se como uma **árvore** — grafo conexo e acíclico com exatamente $|E| = L \cdot C - 1$ passagens, garantindo um único caminho simples entre quaisquer duas células.
+## Divisão de tarefas por membro
 
-## 3. Diretrizes Técnicas e Validação
-
-* **Compilação e organização:** código modularizado em pares `.hpp`/`.cpp` dentro de `src/` e menu em `main.cpp`, compilado via `Makefile` único com `g++ -std=c++17 -Wall -Wextra -O2` sem warnings.
-* **Aleatoriedade e reprodutibilidade:** uso exclusivo de `std::mt19937` com semente fornecida pelo usuário (sem distribuições da STL), com redução para $[0, n)$ e embaralhamento Fisher-Yates implementados pela equipe.
-* **Testes, robustez e versionamento:** validação rigorosa de arquivos malformados nos 6 formatos de entrada, testes unitários automatizados em `testes/` (incluindo casos-limite em `dados/limites/`) e controle de versão via GitHub com Pull Requests e commits distribuídos entre os 3 integrantes ao longo das 4 sprints.
-
-## 4. Divisão de Tarefas por Membro
-
-| Integrante | Requisitos | Estruturas e Algoritmos | Tarefas Complementares |
-| :--- | :--- | :--- | :--- |
-| **Raimundo** | RF1, RF3, RF4 | Grafo, desenho ASCII, DFS (recursiva, iterativa e verificação) e BFS | Repositório, `Makefile`, leitura/gravação de `labirinto.txt`, menu interativo e `README.md` |
-| **Kássio** | RF2, RF5 | Union-Find (ingênuo e otimizado com *rank* + *path compression*), Kruskal randomizado (com Fisher-Yates), Heap binária (ranking, eventos, `constroiHeap` e `heapSort`) | Leitores de `jogadores.txt` e `eventos.txt`, `gerador.cpp`, partida simulada, proposta de 1 página e consolidação do relatório |
-| **Breno** | RF6, RF7, RF8 | Rota de moedas (ingênua e PD), troco mínimo (PD e guloso), par mais próximo (D&C e força bruta), Mergesort estável, fila FIFO e pilha | Mini-framework de testes, leitores de `moedas.txt`, `loja.txt` e `itens.txt`, infraestrutura de benchmark, CSV do RF9, `bench/graficos.py` e checklist de entrega |
+| Integrante | Requisitos | Estruturas e algoritmos | Outras tarefas |
+| :------------- | :------------ | :------------------------------------ | :------------------------------------ |
+| Raimundo Nonato | RF1, RF3, RF4 | Grafo, desenho, DFS recursiva e iterativa, verificação e BFS | Repositório, `Makefile`, leitura e gravação de `labirinto.txt`, menu e `README.md` |
+| Antônio Kássio | RF2, RF5 | Union-find ingênuo e com *rank* e compressão de caminho, Kruskal com Fisher–Yates, heap de ranking e de eventos | Leitores de `jogadores.txt` e `eventos.txt`, `gerador.cpp`, partida simulada, esta proposta e consolidação do relatório |
+| Breno Daniel | RF6, RF7, RF8, RF9 | Rota de moedas ingênua e por PD, troco por PD e guloso, par mais próximo por divisão e conquista e por força bruta, `mergesort`, fila e pilha | Leitores de `moedas.txt`, `loja.txt` e `itens.txt`, benchmark, CSV do RF9, `bench/graficos.py` e testes |
