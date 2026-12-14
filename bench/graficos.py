@@ -91,18 +91,18 @@ def main():
     caminho_csv = sys.argv[1] if len(sys.argv) > 1 else os.path.join(pasta_bench, "benchmark.csv")
     series = ler_csv(caminho_csv)
 
-    # E1: Union-Find ingenuo vs otimizado (quando disponivel no CSV)
+    # E1: Union-Find ingenuo vs otimizado
     plotar_tempo(
         series,
-        [("uf ingenuo", "UF Ingênuo"), ("uf otimizado", "UF Rank + Compressão")],
+        [("kruskal UF ingenuo", "UF Ingênuo"), ("kruskal UF otimizado", "UF Rank + Compressão")],
         "E1 — Union-Find (Tempo × n = L·C)",
         os.path.join(pasta_bench, "e1_tempo.png"),
     )
     plotar_razoes(
         series,
         [
-            ("uf ingenuo", lambda n: float(n * n), "UF Ingênuo: tempo / n²"),
-            ("uf otimizado", lambda n: n * math.log2(n), "UF Otimizado: tempo / (n lg n)"),
+            ("kruskal UF ingenuo", lambda n: float(n * n), "UF Ingênuo: tempo / n²"),
+            ("kruskal UF otimizado", lambda n: n * math.log2(n), "UF Otimizado: tempo / (n lg n)"),
         ],
         "E1 — Razões Assintóticas Union-Find (eixo y logarítmico)",
         os.path.join(pasta_bench, "e1_razao_comparacao.png"),
@@ -110,34 +110,35 @@ def main():
     )
     plotar_razoes(
         series,
-        [("uf ingenuo", lambda n: float(n * n), "UF Ingênuo: tempo / n²")],
+        [("kruskal UF ingenuo", lambda n: float(n * n), "UF Ingênuo: tempo / n²")],
         "E1 — Razão Assintótica Union-Find Ingênuo (tempo / n²)",
         os.path.join(pasta_bench, "e1_razao_ingenua.png"),
     )
     plotar_razoes(
         series,
-        [("uf otimizado", lambda n: n * math.log2(n), "UF Otimizado: tempo / (n lg n)")],
+        [("kruskal UF otimizado", lambda n: n * math.log2(n), "UF Otimizado: tempo / (n lg n)")],
         "E1 — Razão Assintótica Union-Find Otimizado (tempo / (n lg n))",
         os.path.join(pasta_bench, "e1_razao.png"),
     )
 
-    # E2: Kruskal vs DFS/BFS (quando disponivel no CSV)
+    # E2: Kruskal + BFS vs DFS + BFS
     plotar_tempo(
         series,
-        [("kruskal", "Kruskal — Θ(n lg n)"), ("dfs bfs", "DFS + BFS — Θ(n)")],
-        "E2 — Kruskal vs DFS/BFS (Tempo × n = L·C)",
+        [("kruskal + BFS", "Kruskal + BFS — Θ(n lg n)"), ("DFS iterativa + BFS", "DFS + BFS — Θ(n)")],
+        "E2 — Kruskal + BFS vs DFS + BFS (Tempo × n = L·C)",
         os.path.join(pasta_bench, "e2_tempo.png"),
     )
     plotar_razoes(
         series,
         [
-            ("kruskal", lambda n: n * math.log2(n), "Kruskal: tempo / (n lg n)"),
-            ("dfs bfs", lambda n: float(n), "DFS+BFS: tempo / n"),
+            ("kruskal + BFS", lambda n: n * math.log2(n), "Kruskal + BFS: tempo / (n lg n)"),
+            ("DFS iterativa + BFS", lambda n: float(n), "DFS + BFS: tempo / n"),
         ],
-        "E2 — Razões Assintóticas (Kruskal vs DFS/BFS)",
+        "E2 — Razões Assintóticas (Kruskal + BFS vs DFS + BFS)",
         os.path.join(pasta_bench, "e2_razao.png"),
     )
 
+    
     # E3: Rota de moedas ingenua vs PD (n = L * C)
     plotar_tempo(
         series,

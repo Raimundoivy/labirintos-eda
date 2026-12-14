@@ -16,9 +16,9 @@ using Grade = std::vector<std::vector<int>>;
 
 constexpr int EXECUCOES = 5;
 
-const int LADOS_UF_INGENUO[] = {10, 20, 40, 60, 80, 100, 120, 150};
-const int LADOS_UF_OTIMIZADO[] = {10, 20, 40, 80, 120, 160, 250, 400, 500};
-const int LADOS_E2[] = {10, 20, 40, 80, 120, 160, 250, 400, 500};
+const int LADOS_UF_INGENUO[] = {50, 70, 100, 180, 330, 600};
+const int LADOS_UF_OTIMIZADO[] = {100, 180, 330, 600, 1100, 2000};
+const int LADOS_E2[] = {100, 180, 330, 600, 1100, 2000};
 const int LADOS_INGENUA[] = {2, 3, 4, 6, 8, 11, 16};
 const int LADOS_PD[] = {16, 32, 64, 128, 256, 512, 1024, 2048};
 const int ITENS_FORCA_BRUTA[] = {500, 1000, 2000, 4000, 8000, 16000};
