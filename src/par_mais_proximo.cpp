@@ -6,7 +6,7 @@
 
 namespace {
 
-const Par SEM_PAR = {-1, -1, std::numeric_limits<double>::infinity()};
+const Par SEM_PAR = {-1, -1, std::numeric_limits<double>::max()};
 
 double distancia(const Item& p, const Item& q) {
     return std::hypot(p.x - q.x, p.y - q.y);
@@ -24,104 +24,90 @@ std::vector<int> indices(int n) {
     return ids;
 }
 
-// Invariante do laço: melhor guarda o par mais próximo entre ids[lo..i] e todos os outros de ids[lo..hi).
-// Complexidade: Θ(k²) de tempo, com k = hi - lo.
-Par forcaBruta(const std::vector<Item>& itens, const std::vector<int>& ids, int lo, int hi) {
+// Ordem por x e, no empate, pelo índice. Como dois itens nunca empatam, a divisão de porY bate com a de porX.
+bool antesEmX(const std::vector<Item>& itens, int a, int b) {
+    if (itens[a].x == itens[b].x) {
+        return a < b;
+    }
+    return itens[a].x < itens[b].x;
+}
+
+// Invariante do laço: r é o par mais próximo entre ids[0..i] e todos os outros de ids.
+// Complexidade: Θ(k²) de tempo, com k = ids.size().
+Par forcaBruta(const std::vector<Item>& itens, const std::vector<int>& ids) {
     Par r = SEM_PAR;
-    for (int i = lo; i < hi; ++i) {
-        for (int j = i + 1; j < hi; ++j) {
+    const int k = ids.size();
+    for (int i = 0; i < k; ++i) {
+        for (int j = i + 1; j < k; ++j) {
             r = melhor(r, {ids[i], ids[j], distancia(itens[ids[i]], itens[ids[j]])});
         }
     }
     return r;
 }
 
-class Busca {
-public:
-    explicit Busca(const std::vector<Item>& itens);
-
-    Par resolver(int lo, int hi);
-
-private:
-    void dividir(int lo, int meio, int hi);
-    int faixa(int lo, int hi, double xMeio, double d);
-    Par naFaixa(int lo, int fim, Par atual) const;
-
-    const std::vector<Item>& itens_;
-    std::vector<int> porX_;
-    std::vector<int> posicaoEmX_;
-    std::vector<int> porY_;
-    std::vector<int> aux_;
-};
-
-Busca::Busca(const std::vector<Item>& itens)
-    : itens_(itens), porX_(indices(itens.size())), posicaoEmX_(itens.size()), porY_(indices(itens.size())), aux_(itens.size()) {
-    mergesort(porX_, [&itens](int a, int b) { return itens[a].x < itens[b].x; });
-    for (int k = 0; k < static_cast<int>(porX_.size()); ++k) {
-        posicaoEmX_[porX_[k]] = k;
-    }
-    mergesort(porY_, [&itens](int a, int b) { return itens[a].y < itens[b].y; });
-}
-
-// Invariante do laço: aux_[lo..e) e aux_[meio..d) guardam, em ordem de y, os itens já vistos de porY_[lo..hi)
-// com posição em x antes e depois de meio.
-// Complexidade: Θ(hi - lo) de tempo.
-void Busca::dividir(int lo, int meio, int hi) {
-    int e = lo;
-    int d = meio;
-    for (int k = lo; k < hi; ++k) {
-        const int id = porY_[k];
-        aux_[posicaoEmX_[id] < meio ? e++ : d++] = id;
-    }
-    std::copy(aux_.begin() + lo, aux_.begin() + hi, porY_.begin() + lo);
-}
-
-// Invariante do laço: aux_[lo..fim) guarda, em ordem de y, os itens já vistos de porY_[lo..hi) a menos de d da reta x = xMeio.
-// Complexidade: Θ(hi - lo) de tempo.
-int Busca::faixa(int lo, int hi, double xMeio, double d) {
-    int fim = lo;
-    for (int k = lo; k < hi; ++k) {
-        if (std::abs(itens_[porY_[k]].x - xMeio) < d) {
-            aux_[fim++] = porY_[k];
-        }
-    }
-    return fim;
-}
-
-// Invariante do laço: atual é o par mais próximo entre o par das metades e os pares de aux_[lo..i] já comparados.
-// Complexidade: Θ(fim - lo) de tempo, porque cada item da faixa se compara com no máximo 7 seguintes.
-Par Busca::naFaixa(int lo, int fim, Par atual) const {
-    for (int i = lo; i < fim; ++i) {
-        for (int j = i + 1; j < fim && itens_[aux_[j]].y - itens_[aux_[i]].y < atual.distancia; ++j) {
-            atual = melhor(atual, {aux_[i], aux_[j], distancia(itens_[aux_[i]], itens_[aux_[j]])});
+// faixa está em ordem de y.
+// Invariante do laço: atual é o par mais próximo entre o par recebido e os pares de faixa[0..i] já comparados.
+// Complexidade: Θ(k) de tempo, com k = faixa.size(), porque cada item se compara com no máximo 7 seguintes.
+Par naFaixa(const std::vector<Item>& itens, const std::vector<int>& faixa, Par atual) {
+    const int k = faixa.size();
+    for (int i = 0; i < k; ++i) {
+        for (int j = i + 1; j < k && itens[faixa[j]].y - itens[faixa[i]].y < atual.distancia; ++j) {
+            atual = melhor(atual, {faixa[i], faixa[j], distancia(itens[faixa[i]], itens[faixa[j]])});
         }
     }
     return atual;
 }
 
-// Invariante da recursão: na entrada e na saída, porY_[lo..hi) tem os itens de porX_[lo..hi) em ordem de y,
-// e o retorno é o par mais próximo entre eles.
-// Complexidade: T(k) = 2T(k/2) + Θ(k), com k = hi - lo.
-Par Busca::resolver(int lo, int hi) {
-    if (hi - lo <= 3) {
-        return forcaBruta(itens_, porX_, lo, hi);
+// porX e porY têm os mesmos itens, porX em ordem de x e porY em ordem de y.
+// Invariante da recursão: o retorno é o par mais próximo entre os itens de porX.
+// Complexidade: T(n) = 2T(n/2) + Θ(n), ou seja, Θ(n lg n) de tempo.
+Par resolver(const std::vector<Item>& itens, const std::vector<int>& porX, const std::vector<int>& porY) {
+    const int n = porX.size();
+    if (n <= 3) {
+        return forcaBruta(itens, porX);
     }
-    const int meio = lo + (hi - lo) / 2;
-    const double xMeio = itens_[porX_[meio]].x;
-    dividir(lo, meio, hi);
-    const Par d = melhor(resolver(lo, meio), resolver(meio, hi));
-    detalhe::intercalar(porY_, aux_, lo, meio - 1, hi - 1, [this](int a, int b) { return itens_[a].y < itens_[b].y; });
-    return naFaixa(lo, faixa(lo, hi, xMeio, d.distancia), d);
+
+    const int meio = n / 2;
+    const int idMeio = porX[meio];
+
+    const std::vector<int> esqX(porX.begin(), porX.begin() + meio);
+    const std::vector<int> dirX(porX.begin() + meio, porX.end());
+
+    // Invariante do laço: esqY e dirY guardam, em ordem de y, os itens já vistos de porY que estão em esqX e em dirX.
+    std::vector<int> esqY;
+    std::vector<int> dirY;
+    for (int id : porY) {
+        if (antesEmX(itens, id, idMeio)) {
+            esqY.push_back(id);
+        } else {
+            dirY.push_back(id);
+        }
+    }
+
+    const Par d = melhor(resolver(itens, esqX, esqY), resolver(itens, dirX, dirY));
+
+    // Invariante do laço: faixa guarda, em ordem de y, os itens já vistos de porY a menos de d da reta x = xMeio.
+    const double xMeio = itens[idMeio].x;
+    std::vector<int> faixa;
+    for (int id : porY) {
+        if (std::abs(itens[id].x - xMeio) < d.distancia) {
+            faixa.push_back(id);
+        }
+    }
+
+    return naFaixa(itens, faixa, d);
 }
 
 }
 
 Par parForcaBruta(const std::vector<Item>& itens) {
-    const int n = itens.size();
-    return forcaBruta(itens, indices(n), 0, n);
+    return forcaBruta(itens, indices(itens.size()));
 }
 
 Par parMaisProximo(const std::vector<Item>& itens) {
-    Busca busca(itens);
-    return busca.resolver(0, itens.size());
+    std::vector<int> porX = indices(itens.size());
+    std::vector<int> porY = indices(itens.size());
+    mergesort(porX, [&itens](int a, int b) { return antesEmX(itens, a, b); });
+    mergesort(porY, [&itens](int a, int b) { return itens[a].y < itens[b].y; });
+    return resolver(itens, porX, porY);
 }
