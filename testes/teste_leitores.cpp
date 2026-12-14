@@ -26,6 +26,8 @@ void testaMoedas() {
     assert(erroDe(lerMoedas, "dados/malformados/moedas_negativa.txt") == "linha 2: o valor de uma moeda não pode ser negativo");
     assert(erroDe(lerMoedas, "dados/malformados/moedas_faltam_linhas.txt") == "linha 4: falta uma linha da grade");
     assert(erroDe(lerMoedas, "dados/nao_existe.txt") == "não foi possível abrir o arquivo");
+    assert(erroDe(lerMoedas, "dados/malformados/moedas_soma_estoura.txt") == "linha 2: o valor de uma moeda não pode passar de 1073741823 nesta grade");
+    assert((lerMoedas("dados/limites/moedas_valor_maximo.txt")[0] == std::vector<int>{1073741823, 1073741823}));
 }
 
 void testaLoja() {

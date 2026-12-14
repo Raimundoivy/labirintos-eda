@@ -5,6 +5,7 @@
 #include <cmath>
 #include <algorithm>
 #include <fstream>
+#include <limits>
 
 namespace {
 
@@ -88,32 +89,34 @@ void Arquivo::conferirFim() {
     }
 }
 
-bool todosPeloMenos(const std::vector<int>& valores, int minimo) {
+bool temMenorQue(const std::vector<int>& valores, int minimo) {
     for (int v : valores) {
         if (v < minimo) {
-            return false;
+            return true;
         }
     }
-    return true;
+    return false;
 }
 
-//devolve false assim que encontra um valor maior que o máximo - resolução de problema apontado
-bool todosAte(const std::vector<int>& valores, int maximo) {
+bool temMaiorQue(const std::vector<int>& valores, int maximo) {
     for (int v : valores) {
         if (v > maximo) {
-            return false;
+            return true;
         }
     }
-    return true;
+    return false;
 }
 
-std::vector<int> linhaDaGrade(Arquivo& arquivo, int C) {
+std::vector<int> linhaDaGrade(Arquivo& arquivo, int C, int maximo) {
     std::vector<int> linha = arquivo.linha<int>("uma linha da grade");
     if (static_cast<int>(linha.size()) != C) {
         arquivo.recusar("a linha tem " + std::to_string(linha.size()) + " valores, e o cabeçalho pede " + std::to_string(C));
     }
-    if (!todosPeloMenos(linha, 0)) {
+    if (temMenorQue(linha, 0)) {
         arquivo.recusar("o valor de uma moeda não pode ser negativo");
+    }
+    if (temMaiorQue(linha, maximo)) {
+        arquivo.recusar("o valor de uma moeda não pode passar de " + std::to_string(maximo) + " nesta grade");
     }
     return linha;
 }
@@ -132,12 +135,14 @@ Item linhaDoItem(Arquivo& arquivo) {
 std::vector<std::vector<int>> lerMoedas(const std::string& caminho) {
     Arquivo arquivo(caminho);
     const std::vector<int> cabecalho = arquivo.linha<int>("o cabeçalho L C");
-    if (cabecalho.size() != 2 || !todosPeloMenos(cabecalho, 1)) {
+    if (cabecalho.size() != 2 || temMenorQue(cabecalho, 1)) {
         arquivo.recusar("o cabeçalho precisa ser L C, com L e C maiores que zero");
     }
+    const long long celulasDaRota = static_cast<long long>(cabecalho[0]) + cabecalho[1] - 1;
+    const int maximo = static_cast<int>(std::numeric_limits<int>::max() / celulasDaRota);
     std::vector<std::vector<int>> grade;
     while (static_cast<int>(grade.size()) < cabecalho[0]) {
-        grade.push_back(linhaDaGrade(arquivo, cabecalho[1]));
+        grade.push_back(linhaDaGrade(arquivo, cabecalho[1], maximo));
     }
     arquivo.conferirFim();
     return grade;
@@ -148,12 +153,11 @@ Loja lerLoja(const std::string& caminho) {
     Arquivo arquivo(caminho);
     Loja loja;
     loja.moedas = arquivo.linha<int>("a linha com os valores das moedas");
-    if (loja.moedas.empty() || !todosPeloMenos(loja.moedas, 1)) {
+    if (loja.moedas.empty() || temMenorQue(loja.moedas, 1)) {
         arquivo.recusar("as moedas precisam ser inteiros maiores que zero");
     }
-    //para analise - adição da logica para o limite de troco possivel
     loja.valores = arquivo.linha<int>("a linha com os valores de troco");
-    if (loja.valores.empty() || !todosPeloMenos(loja.valores, 0) || !todosAte(loja.valores, LIMITE_TROCO)) {
+    if (loja.valores.empty() || temMenorQue(loja.valores, 0) || temMaiorQue(loja.valores, LIMITE_TROCO)) {
         arquivo.recusar("os valores de troco precisam ser inteiros entre 0 e " + std::to_string(LIMITE_TROCO));
     }
     arquivo.conferirFim();
