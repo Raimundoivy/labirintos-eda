@@ -7,12 +7,22 @@
 #include "benchmark.hpp"
 #include "kruskal.hpp"
 #include "comparacao.hpp"
+#include "gerador.hpp"
+#include "ranking.hpp"
+#include "partida.hpp"
 
 #include <cmath>
 #include <fstream>
 #include <iostream>
 #include <optional>
 #include <sstream>
+
+#ifdef _WIN32
+    #ifndef NOMINMAX
+        #define NOMINMAX
+    #endif
+    #include <windows.h>
+#endif
 
 namespace {
 
@@ -329,6 +339,113 @@ void compararGeradores(std::optional<Labirinto>&) {
     mostrarMedidas("DFS", medir(gerarDfsIterativa, L, C, sementes));
 }
 
+void mostrarJogadores(const char* titulo, const std::vector<Jogador>& lista) {
+    std::cout << "> " << titulo << ":\n";
+    for (std::size_t i = 0; i < lista.size(); ++i) {
+        std::cout << "  " << i + 1 << ". " << lista[i].nome << " (" << lista[i].pontuacao << ")\n";
+    }
+}
+
+void rankingDeJogadores(std::optional<Labirinto>&) {
+    comArquivo([](const std::string& caminho) {
+        Ranking ranking;
+        std::string erro;
+        if (!ranking.carregarArquivo(caminho, erro)) {
+            std::cout << "arquivo recusado: " << erro << '\n';
+            return;
+        }
+        if (ranking.vazio()) {
+            std::cout << "> ranking vazio\n";
+            return;
+        }
+        mostrarJogadores("Top 10", ranking.top10());
+        mostrarJogadores("Ranking completo", ranking.rankingCompleto());
+    });
+}
+
+void partidaSimulada(std::optional<Labirinto>& lab) {
+    comArquivo([&lab](const std::string& caminho) {
+        std::vector<Evento> eventos;
+        std::string erro;
+        if (!carregarEventos(caminho, eventos, erro)) {
+            std::cout << "arquivo recusado: " << erro << '\n';
+            return;
+        }
+        const ResumoPartida r = simularPartida(*lab, eventos, std::cout);
+        if (!r.chegouNaSaida) {
+            std::cout << "> sem caminho até a saída\n";
+            return;
+        }
+        std::cout << "> chegou na saída em " << r.turnos << " turnos ("
+                  << r.eventosAtivadosNoMapa << " eventos ativados, "
+                  << r.armadilhasAcionadas << " armadilhas, "
+                  << r.melhorasAcionadas << " melhoras, "
+                  << r.dicasAcionadas << " dicas)\n";
+    });
+}
+
+void mostrarResultadoDaGeracao(bool gerou) {
+    std::cout << (gerou ? "> arquivo gerado\n" : "não foi possível gerar o arquivo (parâmetros ou caminho inválidos)\n");
+}
+
+void gerarArquivoDeJogadores(const std::string& caminho) {
+    int qtd = 0;
+    unsigned semente = 0;
+    if (ler("quantidade de jogadores: ", qtd) && ler("semente: ", semente)) {
+        mostrarResultadoDaGeracao(gerador::gerarJogadores(caminho, qtd, semente));
+    }
+}
+
+void gerarArquivoDeEventos(const std::string& caminho) {
+    int qtd = 0;
+    int linhas = 0;
+    int colunas = 0;
+    unsigned semente = 0;
+    if (ler("quantidade de eventos: ", qtd) && ler("L: ", linhas) && ler("C: ", colunas) && ler("semente: ", semente)) {
+        mostrarResultadoDaGeracao(gerador::gerarEventos(caminho, qtd, linhas, colunas, semente));
+    }
+}
+
+void gerarArquivoDeMoedas(const std::string& caminho) {
+    int linhas = 0;
+    int colunas = 0;
+    unsigned semente = 0;
+    if (ler("L: ", linhas) && ler("C: ", colunas) && ler("semente: ", semente)) {
+        mostrarResultadoDaGeracao(gerador::gerarMoedas(caminho, linhas, colunas, semente));
+    }
+}
+
+void gerarArquivoDeItens(const std::string& caminho) {
+    int qtd = 0;
+    double limite = 0;
+    unsigned semente = 0;
+    if (ler("quantidade de itens: ", qtd) && ler("limite das coordenadas: ", limite) && ler("semente: ", semente)) {
+        mostrarResultadoDaGeracao(gerador::gerarItens(caminho, qtd, limite, semente));
+    }
+}
+
+void gerarDados(std::optional<Labirinto>&) {
+    int tipo = 0;
+    if (ler("o que gerar (1 jogadores, 2 eventos, 3 moedas, 4 itens): ", tipo)) {
+        switch (tipo) {
+        case 1:
+            comArquivo(gerarArquivoDeJogadores);
+            break;
+        case 2:
+            comArquivo(gerarArquivoDeEventos);
+            break;
+        case 3:
+            comArquivo(gerarArquivoDeMoedas);
+            break;
+        case 4:
+            comArquivo(gerarArquivoDeItens);
+            break;
+        default:
+            std::cout << "tipo inválido\n";
+        }
+    }
+}
+
 struct Opcao {
     const char* nome;
     bool precisaLabirinto;
@@ -351,6 +468,9 @@ const Opcao OPCOES[] = {
     {"Comparar Kruskal e DFS", false, compararGeradores},
     {"Ordenar itens pelo mergesort (itens.txt)", false, ordenarItens},
     {"Desenhar com moedas e itens (moedas.txt e itens.txt)", true, desenharComMoedasEItens},
+    {"Ranking de jogadores (jogadores.txt)", false, rankingDeJogadores},
+    {"Partida simulada com os eventos (eventos.txt)", true, partidaSimulada},
+    {"Gerar arquivo de dados (jogadores, eventos, moedas ou itens)", false, gerarDados},
 };
 
 const int NUM_OPCOES = sizeof(OPCOES) / sizeof(OPCOES[0]);
@@ -383,6 +503,10 @@ void executar(int opcao, std::optional<Labirinto>& lab) {
 // Invariante do laço: lab está vazio ou guarda o labirinto da última opção que o carregou, gerou ou mudou.
 // Complexidade: Θ(n) de tempo por volta, para n opções, mais o custo da opção escolhida.
 int main() {
+    #ifdef _WIN32
+        SetConsoleOutputCP(CP_UTF8);
+        SetConsoleCP(CP_UTF8);
+    #endif
     std::optional<Labirinto> lab;
     int opcao = 0;
     while (!std::cin.eof()) {
