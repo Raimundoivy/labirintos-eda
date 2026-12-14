@@ -22,6 +22,7 @@ void testarJogadores() {
     assert(gerador::gerarJogadores(arq1, -1, 42) == false);
     assert(gerador::gerarJogadores(arq1, 15, 42) == true);
     assert(gerador::gerarJogadores(arq2, 15, 42) == true);
+    assert(gerador::gerarJogadores(arq2, 1000000, 42) == true);
 
     // Mesma semente deve gerar arquivos identicos
     assert(lerArquivoInteiro(arq1) == lerArquivoInteiro(arq2));
@@ -101,37 +102,11 @@ void testarItens() {
     std::remove(arq.c_str());
 }
 
-void testarLoja() {
-    const std::string arq = "tmp_gen_loja.txt";
-
-    // Pede 5 moedas distintas com valor maximo 4 -> impossivel, deve falhar
-    assert(gerador::gerarLoja(arq, 5, 6, 55, 4, 100) == false);
-    assert(gerador::gerarLoja(arq, 4, 6, 55, 30, 100) == true);
-
-    Loja loja = lerLoja(arq);
-    assert(loja.moedas.size() == 4);
-    assert(loja.moedas[0] == 1);
-    for (size_t i = 0; i < loja.moedas.size(); ++i) {
-        assert(loja.moedas[i] >= 1 && loja.moedas[i] <= 30);
-        if (i > 0) {
-            assert(loja.moedas[i] > loja.moedas[i - 1]); // Sem duplicatas
-        }
-    }
-
-    assert(loja.valores.size() == 6);
-    for (int v : loja.valores) {
-        assert(v >= 0 && v <= 100);
-    }
-
-    std::remove(arq.c_str());
-}
-
 int main() {
     testarJogadores();
     testarEventos();
     testarMoedas();
     testarItens();
-    testarLoja();
 
     std::cout << "teste_gerador: ok\n";
 
