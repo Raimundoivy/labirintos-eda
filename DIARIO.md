@@ -18,7 +18,7 @@
 
 - Fiz: as estruturas de dados próprias sem STL para fila circular, pilha e ordenação (mergesort).
 - Erro: na fila circular, o índice de retirada avançava sem envolver a capacidade do vetor interno, causando acesso fora dos limites após várias operações.
-- Solução: apliquei aritmética modular (inicio + 1) % capacidade` e redimensionamento ao atingir a capacidade máxima.
+- Solução: apliquei aritmética modular (inicio + 1) % capacidade e redimensionamento ao atingir a capacidade máxima.
 
 ## Sprint 2 · 27/11 a 03/12
 
@@ -30,7 +30,7 @@
 
 ### Breno · 03/12
 
-- Fiz: os algoritmos de coleta máxima de moedas na grade , o problema do troco, a primeira versão do par mais próximo e os leitores de moedas,loja e itens.
+- Fiz: os algoritmos de coleta máxima de moedas na grade, o problema do troco, a primeira versão do par mais próximo e os leitores de moedas, loja e itens.
 - Erro: a primeira versão do par mais próximo reordenava a faixa central por y dentro de cada chamada recursiva em Θ(n log² n), além de manter marcas de conflito de merge em moedas.cpp.
 - Solução: os conflitos foram removidos e o algoritmo foi refatorado para manter índices pré-ordenados por x e y, atingindo Θ(n log n).
 
@@ -55,3 +55,9 @@
 - Fiz: o README com a compilação e o jogo, o teste da DFS iterativa em 2000 × 2000, a entrada do RF6, dos leitores, do par mais próximo e do benchmark na `main`, a geração por Kruskal, a comparação Kruskal × DFS, a ordenação dos itens pelo mergesort e o desenho com as moedas de `moedas.txt` e os itens de `itens.txt` no menu, o ranking de `jogadores.txt` e a partida simulada com `eventos.txt` no menu, os comentários de invariante e de complexidade que faltavam no desenho, na DFS e no menu, e a retirada do que o enunciado não pede, como as citações no código, o `make clean` e as validações extras do menu.
 - Erro: tirei o `-MMD -MP` e o `-include` dos `.d` do Makefile. Depois de mudar um `.hpp`, o `make` dizia que não havia nada a fazer, e o programa rodava com o código velho.
 - Solução: o `-MMD -MP` e o `-include` dos `.d` voltaram, e o `make` recompila todo `.cpp` que inclui o `.hpp` alterado.
+
+### Breno · 14/12
+
+- Fiz: o E1 ingênuo com 7 tamanhos (100² a 600²), o E1 otimizado e o E2 de 100² a 2000², o novo benchmark.csv e os gráficos, os invariantes de laço em moedas.cpp e o rebase da branch na main.
+- Erro: um arquivo `loja.txt` com troco 2147483647 derrubava o programa inteiro com `std::length_error`, porque o `trocoPD` pede um vetor de `valor + 1` posições e o `valor + 1` estoura o `int`, o mesmo acontecia em `moedas.txt`: com `1 2` e `2147483647 2147483647`, a soma da rota estourava o `int` e o programa respondia -2.
+- Solução: o `lerLoja` passou a recusar, com número de linha, troco acima de 1.000.000. O `lerMoedas` passou a recusar moeda acima de `INT_MAX / (L + C - 1)`. Cada limite ganhou um arquivo malformado e um arquivo no limite, e os dois entraram nos testes.
