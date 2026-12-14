@@ -3,16 +3,16 @@
 #include "par_mais_proximo.hpp"
 
 #include <string>
+#include <vector>
 
-using namespace std;
 const int LIMITE_TROCO = 1000000;
 
 struct Loja {
-    vector<int> moedas;
-    vector<int> valores;
+    std::vector<int> moedas;
+    std::vector<int> valores;
 };
 
 // Os três lançam ErroArquivo quando o arquivo não abre ou foge do formato.
-vector<vector<int>> lerMoedas(const string& caminho);
-Loja lerLoja(const string& caminho);
-vector<Item> lerItens(const string& caminho);
+std::vector<std::vector<int>> lerMoedas(const std::string& caminho);
+Loja lerLoja(const std::string& caminho);
+std::vector<Item> lerItens(const std::string& caminho);
