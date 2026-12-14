@@ -1,0 +1,58 @@
+experimento,algoritmo,n,media_ms,desvio_ms
+E1,kruskal UF ingenuo,2500,1.790180,0.321269
+E1,kruskal UF ingenuo,4900,2.959940,0.850455
+E1,kruskal UF ingenuo,10000,8.191680,0.950730
+E1,kruskal UF ingenuo,32400,164.406740,38.098619
+E1,kruskal UF ingenuo,108900,2250.737620,267.064192
+E1,kruskal UF ingenuo,360000,34627.842320,1250.944836
+E1,kruskal UF otimizado,10000,1.851420,0.127365
+E1,kruskal UF otimizado,32400,6.528340,0.092115
+E1,kruskal UF otimizado,108900,24.710600,1.024300
+E1,kruskal UF otimizado,360000,98.250800,4.347113
+E1,kruskal UF otimizado,1210000,466.733540,44.887561
+E1,kruskal UF otimizado,4000000,2067.285180,437.589136
+E2,kruskal + BFS,10000,2.107140,0.105018
+E2,kruskal + BFS,32400,7.572560,0.572255
+E2,kruskal + BFS,108900,26.949520,0.239091
+E2,kruskal + BFS,360000,102.188000,3.676942
+E2,kruskal + BFS,1210000,446.493640,16.768733
+E2,kruskal + BFS,4000000,1910.993020,98.970791
+E2,DFS iterativa + BFS,10000,0.396540,0.037354
+E2,DFS iterativa + BFS,32400,1.225200,0.047785
+E2,DFS iterativa + BFS,108900,4.760720,0.527606
+E2,DFS iterativa + BFS,360000,15.138620,0.482486
+E2,DFS iterativa + BFS,1210000,53.470840,2.670149
+E2,DFS iterativa + BFS,4000000,182.109360,7.019150
+E3,moedas ingenua,4,0.000100,0.000224
+E3,moedas ingenua,9,0.000120,0.000045
+E3,moedas ingenua,16,0.000240,0.000114
+E3,moedas ingenua,36,0.002240,0.000152
+E3,moedas ingenua,64,0.030400,0.000292
+E3,moedas ingenua,121,1.656480,0.015024
+E3,moedas ingenua,256,1515.107240,6.010174
+E3,moedas PD,256,0.011300,0.020632
+E3,moedas PD,1024,0.007140,0.002893
+E3,moedas PD,4096,0.018740,0.001288
+E3,moedas PD,16384,0.069760,0.004688
+E3,moedas PD,65536,0.265700,0.012244
+E3,moedas PD,262144,0.862260,0.053455
+E3,moedas PD,1048576,3.479760,0.176913
+E3,moedas PD,4194304,15.623800,1.190283
+E4,par forca bruta,500,0.573120,0.010464
+E4,par forca bruta,1000,2.253520,0.022440
+E4,par forca bruta,2000,9.039240,0.098331
+E4,par forca bruta,4000,37.018180,1.612802
+E4,par forca bruta,8000,146.867060,2.267200
+E4,par forca bruta,16000,583.340820,2.128881
+E4,par divisao e conquista,500,0.114440,0.004817
+E4,par divisao e conquista,1000,0.233080,0.005395
+E4,par divisao e conquista,2000,0.516760,0.030255
+E4,par divisao e conquista,4000,1.177480,0.067598
+E4,par divisao e conquista,8000,2.417140,0.034184
+E4,par divisao e conquista,16000,5.262360,0.056848
+E4,par divisao e conquista,32000,11.255560,0.217723
+E4,par divisao e conquista,64000,24.913760,0.417106
+E4,par divisao e conquista,128000,56.169360,1.765204
+E4,par divisao e conquista,256000,120.244820,2.329251
+E4,par divisao e conquista,512000,281.022080,3.388732
+E4,par divisao e conquista,1024000,690.733680,73.059556
