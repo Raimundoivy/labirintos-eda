@@ -1,160 +1,161 @@
-# Relatório Técnico — Projeto C: Gerador e Solucionador de Labirintos
+# Projeto C: Gerador e Solucionador de Labirintos
 
-**Disciplina:** Estrutura de Dados Avançada (EDA) — Ciência da Computação, IFAM  
-**Equipe:** Antônio Kássio, Breno Daniel, Raimundo Nonato  
-**Período:** 23/11/2026 a 14/12/2026  
-**Repositório:** `[https://github.com/Raimundoivy/labirintos-eda]`
+Disciplina: Estrutura de Dados Avançada (EDA), Ciência da Computação, IFAM  
+Equipe: Antônio Kássio, Breno Daniel, Raimundo Nonato  
+Período: 23/11/2026 a 14/12/2026  
+Repositório: <https://github.com/Raimundoivy/labirintos-eda>
 
----
+## Modelagem
 
-## 1. Modelagem e Decisões de Implementação
+Um labirinto de $L \times C$ células é um grafo não dirigido $G = (V, E)$. A célula $(i, j)$, com $0 \le i < L$ e $0 \le j < C$, é o vértice $v = i \cdot C + j$, e o grafo tem $n = |V| = L \cdot C$ vértices. Há uma aresta $\{u, v\}$ quando $u$ e $v$ são vizinhas ao norte, ao sul, a leste ou a oeste e não há parede entre elas. O labirinto é perfeito quando $G$ é uma árvore: conexo e sem ciclos, com $|E| = L \cdot C - 1$ passagens. Nesse caso, há um só caminho simples entre duas células quaisquer.
 
-### 1.1 Modelagem do Labirinto como Grafo
+O grafo fica em `src/grafo.hpp` e `src/grafo.cpp`, em listas de adjacência guardadas num vetor só. O vetor `adj_` tem 4 inteiros por vértice, e o vetor `grau_` diz quantos deles estão em uso. Cada célula tem no máximo 4 vizinhas, então ler as vizinhas de uma célula custa $O(1)$. O grafo aceita até `MAX_VERTICES = 4'000'000` vértices, ou $2000 \times 2000$ células. A matriz de $(2L+1) \times (2C+1)$ caracteres (`#`, espaço, `E`, `S`, `.`, `$`, `*`) só serve para desenhar o labirinto e gravá-lo em arquivo.
 
-Um labirinto de dimensões $L \times C$ é modelado como um grafo não-direcionado $G = (V, E)$, no qual cada célula $(i, j)$ ($0 \le i < L$, $0 \le j < C$) corresponde ao vértice $v = i \cdot C + j$, totalizando $n = |V| = L \cdot C$ vértices. Existe uma aresta $\{u, v\} \in E$ se, e somente se, $u$ e $v$ forem vizinhos ortogonais (norte, sul, leste, oeste) sem parede divisória. Um labirinto é dito **perfeito** quando $G$ é uma árvore — isto é, conexo e acíclico, com exatamente $|E| = L \cdot C - 1$ passagens, garantindo um único caminho simples entre quaisquer duas células.
+## Decisões de implementação
 
-Para a representação em memória em `src/grafo.hpp` e `src/grafo.cpp`, optou-se por listas de adjacência em **bloco contíguo fixo** de 4 inteiros por vértice (`std::vector<int> adj_` de tamanho $4 \cdot |V|$ acompanhado de `std::vector<unsigned char> grau_`), evitando a fragmentação e a sobrecarga de ponteiros de `std::vector<std::vector<int>>`. Como cada célula tem grau máximo 4, o acesso aos vizinhos é feito em $O(1)$ com alta localidade de cache, comportando até `MAX_VERTICES = 4'000'000` ($2000 \times 2000$ células). A matriz ASCII de $(2L+1) \times (2C+1)$ caracteres (`#`, espaço, `E`, `S`, `.`, `$`, `*`) é materializada exclusivamente para desenho em terminal e serialização em arquivo.
+* Estruturas da equipe: a equipe escreveu `Grafo`, `Pilha<T>`, `Fila<T>`, `UnionFindIngenuo`, `UnionFindOtimizado`, `Heap<T, Comp>` e `mergesort`, sem as partes da STL que o enunciado proíbe. Cada estrutura ou grupo de algoritmos tem um par `.hpp`/`.cpp`. Os *templates* (`Pilha<T>`, `Fila<T>`, `Heap<T, Comp>`, `mergesort` e `gerarKruskal`) ficam inteiros no `.hpp`. O `Makefile` compila tudo com `g++ -std=c++17 -Wall -Wextra -O2`. Com as opções `-MMD -MP`, o `make` compila de novo um arquivo quando um cabeçalho que ele inclui muda.
+* Semente: toda geração usa só o `std::mt19937`, iniciado com a semente que o usuário digita. O Kruskal embaralha os pesos das paredes com o Fisher–Yates da equipe.
+* Um heap para dois usos: a mesma classe `Heap` é o heap de máximo do `Ranking` e o heap de mínimo dos eventos da partida simulada, ordenados por turno. No `Ranking`, um vetor de posições diz onde cada jogador está no heap. O heap chama uma função a cada troca, e essa função atualiza o vetor. Por isso, mudar uma pontuação custa $O(\lg n)$. No ranking completo, os jogadores com a mesma pontuação saem em ordem de nome, pelo `mergesort` estável.
+* Entradas e casos-limite: os leitores conferem cabeçalhos, dimensões, caracteres, bordas de `#` e se há um só `E` e um só `S`. Eles tiram o `\r` do fim das linhas gravadas no Windows. Um arquivo malformado é recusado com uma `ErroArquivo` que diz a linha e o motivo. No labirinto $1 \times 1$, a entrada e a saída são a mesma célula: o programa grava essa célula como `E` e aceita `E` ou `S` na leitura. O menu só usa a DFS recursiva até `LIMITE_DFS_RECURSIVA = 100 * 100` células. Acima disso, o menu recusa a recursiva e pede a iterativa.
 
-### 1.2 Principais Decisões de Implementação
+## Análise teórica
 
-* **Estruturas próprias sem STL proibida:** `Grafo`, `Pilha<T>`, `Fila<T>`, `UnionFindIngenuo`, `UnionFindOtimizado`, `Heap<T, Compare, Observador>` e `mergesort` foram implementados integralmente em pares `.hpp`/`.cpp` compilados com `g++ -std=c++17 -Wall -Wextra -O2` via `Makefile` com rastreamento automático de dependências (`-MMD -MP`).
-* **Reprodutibilidade e aleatoriedade:** toda geração utiliza exclusivamente `std::mt19937` inicializado por semente explícita do usuário; o embaralhamento de pesos das paredes no Kruskal emprega Fisher-Yates escrito pela equipe.
-* **Heap genérica com observador:** a mesma classe `Heap` atende como *Max-Heap* no `Ranking` (com atualização de pontuação em $O(\lg n)$ via vetor auxiliar de posições mantido por uma lambda observadora `[this]` a cada troca interna e desempate estável pelo `mergesort`) e como *Min-Heap* de eventos ordenados por turno na partida simulada.
-* **Robustez de entrada e casos-limite:** os leitores validam cabeçalhos, dimensões, caracteres permitidos, bordas de `#`, unicidade de `E` e `S`, removem `\r` de finais de linha Windows (CRLF) e recusam arquivos malformados via `ErroArquivo` indicando linha e motivo. No caso-limite $1 \times 1$, entrada e saída coincidem na mesma célula (gravada como `E` e aceita com `E` ou `S`). A DFS recursiva é restringida no menu a `LIMITE_DFS_RECURSIVA = 100 * 100` células, delegando grades maiores à DFS iterativa.
+### Complexidade de cada RF
 
----
-
-## 2. Análise Teórica
-
-### 2.1 Complexidade de Tempo e Espaço por Requisito Funcional
-
-Seja $n = L \cdot C = |V|$ o número de células do labirinto (com $|E| \le 2n - L - C = O(n)$ na grade). Para os demais módulos, $k$ denota o número de jogadores/eventos, $m$ o número de denominações de moedas, $V$ o valor do troco e $p$ o número de itens.
+Nesta seção, $n = L \cdot C = |V|$ é o número de células, e a grade tem $|E| \le 2n - L - C = O(n)$ arestas. Nos outros módulos, $k$ é o número de jogadores ou de eventos, $m$ é o número de valores de moeda, $V$ é o valor do troco e $p$ é o número de itens.
 
 | RF | Módulo / Operação | Tempo | Espaço | Justificativa resumida |
-| :--- | :--- | :---: | :---: | :--- |
-| **RF1** | Grafo, desenho ASCII, carga/gravação | $\Theta(n)$ | $\Theta(n)$ | Alocação do bloco $4n$, leitura/escrita da grade $(2L+1)(2C+1)$ e inserção de aresta em $O(1)$. |
-| **RF2** | Kruskal (UF otimizado) | $\Theta(n \lg n)$ | $\Theta(n)$ | $O(n)$ paredes geradas e embaralhadas; `mergesort` em $\Theta(n \lg n)$ domina as $O(n)$ operações `find`/`union` em $O(n\,\alpha(n))$. |
-| **RF2** | Kruskal (UF ingênuo, E1) | $O(n^2)$ | $\Theta(n)$ | Sem *rank* nem compressão, árvores degeneram até altura $\Theta(n)$, levando cada `findSet` a $O(n)$. |
-| **RF3** | Geração DFS (rec./iter.), verificação e comparação | $\Theta(n)$ | $\Theta(n)$ | Cada vértice é visitado uma vez e até 4 vizinhos são testados em $O(1)$; pilha e vetor `visitado` têm tamanho $n$. |
-| **RF4** | BFS, reconstrução e célula mais distante | $\Theta(n)$ | $\Theta(n)$ | Cada célula entra e sai da `Fila` própria uma vez; `dist` e `pred` ocupam $\Theta(n)$. |
-| **RF5** | Ranking (Max-Heap) e Eventos (Min-Heap) | $O(\lg k)$ por op.; $\Theta(k)$ `build`; $\Theta(k \lg k)$ ordenação | $\Theta(k)$ | Inserção, extração e alteração ajustam a altura $\lfloor \lg k \rfloor$; construção *bottom-up* é linear; `heapsort`/desempate custam $\Theta(k \lg k)$. |
-| **RF6** | Rota de moedas: ingênua vs. PD | $O\left(\binom{L+C-2}{L-1}\right)$ vs. $\Theta(L \cdot C)$ | $O(L+C)$ vs. $\Theta(L \cdot C)$ | Ingênua reexplora cada caminho; PD preenche tabela $L \times C$ em $O(1)$ por célula e reconstrói em $O(L+C)$. |
-| **RF6** | Troco mínimo: PD vs. Guloso | $\Theta(m \cdot V)$ vs. $O(m \lg m + m)$ | $\Theta(V)$ vs. $\Theta(m)$ | PD avalia $m$ moedas para cada valor $1..V$; guloso ordena denominações e faz uma varredura. |
-| **RF7** | Par mais próximo: D&C vs. Força Bruta | $\Theta(p \lg p)$ vs. $\Theta(p^2)$ | $\Theta(p)$ vs. $O(1)$ aux. | D&C pré-ordena por $x$ e $y$ com `mergesort` e combina em $\Theta(p)$; força bruta testa $\binom{p}{2}$ pares. |
-| **RF8** | Mergesort genérico e estável | $\Theta(p \lg p)$ | $\Theta(p)$ | Divisão ao meio em $\lg p$ níveis com intercalação linear em vetor auxiliar; estabilidade via `!comp(aux[j], aux[i])`. |
-| **RF9** | Modo benchmark | $\Theta(\text{execuções} \cdot \sum T_i)$ | Conforme $T_i$ | Repete 5 sementes por tamanho e resume média/desvio em $\Theta(5)$. |
+| :----- | :--------------------- | :----------------: | :----------: | :----------------------------------------- |
+| RF1 | Grafo, desenho ASCII, carga/gravação | $\Theta(n)$ | $\Theta(n)$ | Alocação do bloco $4n$, leitura/escrita da grade $(2L+1)(2C+1)$ e inserção de aresta em $O(1)$. |
+| RF2 | Kruskal (UF otimizado) | $\Theta(n \lg n)$ | $\Theta(n)$ | $O(n)$ paredes geradas e embaralhadas. `mergesort` em $\Theta(n \lg n)$ domina as $O(n)$ operações `find`/`union` em $O(n\,\alpha(n))$. |
+| RF2 | Kruskal (UF ingênuo, E1) | $O(n^2)$ | $\Theta(n)$ | Sem *rank* nem compressão, árvores degeneram até altura $\Theta(n)$, e cada `findSet` custa $O(n)$. |
+| RF3 | Geração DFS (rec./iter.), verificação e comparação | $\Theta(n)$ | $\Theta(n)$ | Cada vértice é visitado uma vez e até 4 vizinhos são testados em $O(1)$. Pilha e vetor `visitado` têm tamanho $n$. |
+| RF4 | BFS, reconstrução e célula mais distante | $\Theta(n)$ | $\Theta(n)$ | Cada célula entra e sai da `Fila` própria uma vez. `dist` e `pred` ocupam $\Theta(n)$. |
+| RF5 | Ranking (Max-Heap) e Eventos (Min-Heap) | $O(\lg k)$ por operação, $\Theta(k)$ na construção e $\Theta(k \lg k)$ na ordenação | $\Theta(k)$ | Inserção, extração e alteração ajustam a altura $\lfloor \lg k \rfloor$. A construção de baixo para cima é linear. O `heapsort` e o desempate custam $\Theta(k \lg k)$. |
+| RF6 | Rota de moedas: ingênua vs. PD | $O\left(\binom{L+C-2}{L-1}\right)$ vs. $\Theta(L \cdot C)$ | $O(L+C)$ vs. $\Theta(L \cdot C)$ | A ingênua percorre cada caminho de novo; PD preenche tabela $L \times C$ em $O(1)$ por célula e reconstrói em $O(L+C)$. |
+| RF6 | Troco mínimo: PD vs. Guloso | $\Theta(m \cdot V)$ vs. $O(m \lg m + m)$ | $\Theta(V)$ vs. $\Theta(m)$ | PD avalia $m$ moedas para cada valor $1..V$. Guloso ordena denominações e faz uma varredura. |
+| RF7 | Par mais próximo: D&C vs. Força Bruta | $\Theta(p \lg p)$ vs. $\Theta(p^2)$ | $\Theta(p)$ vs. $O(1)$ aux. | A divisão e conquista ordena antes por $x$ e $y$ com `mergesort` e combina em $\Theta(p)$. Força bruta testa $\binom{p}{2}$ pares. |
+| RF8 | Mergesort genérico e estável | $\Theta(p \lg p)$ | $\Theta(p)$ | Divisão ao meio em $\lg p$ níveis com intercalação linear em vetor auxiliar. Estabilidade via `!comp(aux[j], aux[i])`. |
+| RF9 | Modo benchmark | $\Theta(\text{execuções} \cdot \sum T_i)$ | Conforme $T_i$ | Repete 5 sementes por tamanho e resume média/desvio em $\Theta(5)$. |
 
-### 2.2 Recorrência do Par Mais Próximo e Constante da Faixa Central
+### Recorrência do par mais próximo
 
-O algoritmo pré-ordena os $n$ pontos em dois vetores ($P_x$ por $x$ e $P_y$ por $y$) em $\Theta(n \lg n)$ usando `mergesort`. Em cada passo recursivo, divide $P_x$ e $P_y$ em duas metades de tamanho $n/2$ em tempo $\Theta(n)$, resolve recursivamente ambos os lados obtendo $\delta = \min(\delta_E, \delta_D)$, constrói em $\Theta(n)$ a faixa central $F = \{p \in P_y : |p.x - x_{\text{meio}}| < \delta\}$ (já ordenada por $y$) e verifica pares que cruzam a linha divisória. A recorrência resultante é:
+O algoritmo ordena os $n$ pontos duas vezes com o `mergesort`, em $\Theta(n \lg n)$: no vetor $P_x$ por $x$ e no vetor $P_y$ por $y$. Cada chamada divide $P_x$ e $P_y$ em duas metades de $n/2$ pontos, em $\Theta(n)$, e resolve as duas metades. Seja $\delta = \min(\delta_E, \delta_D)$ a menor distância achada nas metades. A chamada monta em $\Theta(n)$ a faixa $F = \{p \in P_y : |p.x - x_{\text{meio}}| < \delta\}$, já ordenada por $y$, e compara os pares que cruzam a reta do meio. A recorrência é:
 
 $$T(n) = 2T\!\left(\frac{n}{2}\right) + \Theta(n)$$
 
-Pelo **Teorema Mestre** ($a = 2$, $b = 2$, $f(n) = \Theta(n)$), temos $n^{\log_b a} = n^{\log_2 2} = n^1$. Como $f(n) = \Theta(n^{\log_b a})$ (**Caso 2**), conclui-se que $T(n) = \Theta(n \lg n)$.
+No Teorema Mestre, $a = 2$, $b = 2$ e $f(n) = \Theta(n)$. Então $n^{\log_b a} = n^{\log_2 2} = n$, e $f(n) = \Theta(n^{\log_b a})$. É o caso 2, e $T(n) = \Theta(n \lg n)$.
 
-**Por que bastam comparações constantes na faixa central:** para qualquer ponto $p \in F$, qualquer ponto $q \in F$ com $q.y \ge p.y$ capaz de ter distância menor que $\delta$ precisa cair dentro do retângulo de largura $2\delta$ (centrado em $x_{\text{meio}}$) e altura $\delta$ acima de $p.y$. Particionando esse retângulo em **8 quadrados** de lado $\frac{\delta}{2} \times \frac{\delta}{2}$ (4 à esquerda e 4 à direita de $x_{\text{meio}}$), a diagonal máxima de cada quadrado é $\frac{\delta}{2}\sqrt{2} \approx 0{,}707\delta < \delta$. Como todos os pontos de um mesmo lado da linha divisória estão a distância $\ge \delta$ entre si, cada quadrado contém **no máximo 1 ponto**. Logo, existem no máximo 8 pontos em todo o retângulo (incluindo o próprio $p$), bastando testar **no máximo 7 pontos seguintes** em $F$ — interrompendo o laço assim que $q.y - p.y \ge \delta$. Assim, a etapa de combinação permanece $\Theta(n)$.
+Seja $p$ um ponto da faixa. Um ponto $q$ de $F$ com $q.y \ge p.y$ e a menos de $\delta$ de $p$ fica no retângulo de largura $2\delta$, centrado em $x_{\text{meio}}$, e de altura $\delta$ acima de $p.y$. Esse retângulo tem dois quadrados de lado $\delta$, um de cada lado da reta. Dois pontos do mesmo lado estão a pelo menos $\delta$ um do outro, então cada quadrado tem no máximo 4 pontos, um em cada canto. Um desses pontos é $p$, e sobram no máximo 7 pontos para comparar. O laço para quando $q.y - p.y \ge \delta$. Por isso, juntar as duas metades custa $\Theta(n)$.
 
-### 2.3 Prova de Corretude dos Geradores de Labirintos Perfeitos
+### Labirintos perfeitos
 
-Um grafo não-direcionado $G = (V, E)$ com $|V| = n = L \cdot C$ vértices é uma árvore (labirinto perfeito) se, e somente se, é **conexo** e possui **$|E| = n - 1$ arestas**.
+Um grafo não dirigido conexo com $|E| = |V| - 1$ arestas é uma árvore. Então basta provar que cada gerador deixa o grafo conexo e com $L \cdot C - 1$ passagens.
 
-* **Kruskal randomizado (`gerarKruskal`):** inicia com $n$ componentes conexas unitárias ($0$ arestas). Percorrendo as paredes internas da grade (grafo conexo), uma aresta $\{u, v\}$ só é inserida quando `findSet(u) != findSet(v)`. **Invariante:** após $k$ arestas inseridas, o grafo é acíclico e possui exatamente $n - k$ componentes conexas (unir componentes distintas nunca cria ciclo e reduz o número de componentes em 1). Como a grade subjacente é conexa, o algoritmo alcança $1$ única componente após exatamente $k = n - 1$ paredes derrubadas (onde inclusive interrompe o laço). Logo, $G$ é conexo com $L \cdot C - 1$ arestas — uma árvore.
-* **DFS aleatória (`gerarDfsRecursiva` e `gerarDfsIterativa`):** inicia na entrada marcando-a como visitada ($1$ vértice, $0$ arestas). Uma aresta $\{v, w\}$ só é aberta quando $w$ é uma vizinha **ainda não visitada** de $v$, imediatamente marcada como visitada. **Invariante:** o subgrafo induzido pelos $k$ vértices visitados é sempre uma árvore com $k - 1$ arestas (conectar um vértice inédito a um vértice já alcançável preserva a conexidade e não pode fechar ciclos). Como a grade é conexa e o algoritmo só faz *backtracking* quando todas as vizinhas de $v$ já foram visitadas, todos os $n$ vértices são alcançados, encerrando com $G$ conexo e exatamente $L \cdot C - 1$ passagens.
+* Kruskal (`gerarKruskal`): o grafo começa com $n$ componentes de uma célula e nenhuma aresta. O laço percorre as paredes internas e só insere a aresta $\{u, v\}$ quando `findSet(u) != findSet(v)`. Invariante: depois de $k$ arestas, o grafo não tem ciclo e tem $n - k$ componentes. Ligar duas componentes diferentes não cria ciclo e diminui em um o número de componentes. A grade é conexa, então o laço chega a uma componente só depois de $n - 1$ arestas, e para aí. No fim, $G$ é conexo e tem $L \cdot C - 1$ arestas.
+* DFS (`gerarDfsRecursiva` e `gerarDfsIterativa`): a busca começa na entrada, marcada como visitada, com um vértice e nenhuma aresta. Ela só abre a aresta $\{v, w\}$ quando $w$ é uma vizinha de $v$ ainda não visitada, e marca $w$ na hora. Invariante: os $k$ vértices visitados formam uma árvore com $k - 1$ arestas. Ligar um vértice novo a um vértice da árvore mantém o grafo conexo e não fecha ciclo. A busca só volta de $v$ quando todas as vizinhas de $v$ já foram visitadas. Como a grade é conexa, a busca visita os $n$ vértices e termina com $G$ conexo e $L \cdot C - 1$ passagens.
 
-### 2.4 Estouro de Pilha na DFS Recursiva × DFS Iterativa
+### Pilha da DFS recursiva e da iterativa
 
-Na DFS recursiva, cada transição para uma célula não visitada empilha um novo *stack frame* na pilha de chamadas do sistema operacional (*call stack*), guardando endereço de retorno, parâmetros e variáveis locais. No **pior caso**, o sorteio cava um único corredor longo sem ramificações (um caminho hamiltoniano em espiral ou "serpente"), alcançando **profundidade máxima de recursão igual a $L \cdot C$**. Em um labirinto $2000 \times 2000$ ($n = 4 \cdot 10^6$ células), mesmo um *frame* modesto de 48 a 64 bytes exigiria entre **192 MB e 256 MB** de *call stack*, estourando o limite padrão de ~8 MB do Linux (ou ~1–2 MB no Windows) e causando *segmentation fault*.
+Na DFS recursiva, cada célula nova é uma chamada a mais. Cada chamada ocupa um quadro na pilha de chamadas do programa, com o endereço de retorno, os parâmetros e as variáveis locais. No pior caso, o sorteio cava um corredor só, sem ramos, que passa por todas as células. Então a profundidade máxima da recursão é $L \cdot C$. Num labirinto de $2000 \times 2000$, são $4 \cdot 10^6$ chamadas. Com quadros de 48 a 64 bytes, a pilha precisaria de 192 MB a 256 MB. Neste computador, o limite da pilha é de 8 MB (`ulimit -s` dá 8192), e o programa termina com falha de segmentação.
 
-A **DFS iterativa** elimina o problema usando a `Pilha<int>` própria alocada dinamicamente na **memória *heap*** (RAM), que cresce até o limite de memória do sistema e armazena apenas um `int` (4 bytes) por vértice ativo — no pior caso de $4 \cdot 10^6$ células, cerca de 16 MB, executando sem risco de estouro.
+A DFS iterativa guarda o caminho na `Pilha<int>` da equipe. Essa pilha fica na memória alocada dinamicamente e cresce até o limite de memória do sistema. Ela guarda um `int` de 4 bytes por célula do caminho. No pior caso, com $4 \cdot 10^6$ células, isso dá cerca de 16 MB, e a pilha não estoura.
 
-### 2.5 Falha do Troco Guloso e Corretude da Programação Dinâmica
+### Troco guloso e PD
 
-A estratégia **gulosa** escolhe sempre a maior moeda $c \le V$, reduzindo o problema para $V - c$. Ela falha porque sistemas arbitrários de moedas **não satisfazem a propriedade da escolha gulosa**: uma escolha localmente ótima pode impedir uma combinação globalmente menor. No contraexemplo testado pela equipe — sistema $\{1, 3, 4\}$ e valor $V = 6$ — o guloso escolhe $4$ e completa com $1 + 1$ (**3 moedas**), enquanto a solução ótima é $3 + 3$ (**2 moedas**). Em sistemas canônicos como $\{1, 5, 10, 25\}$, a escolha gulosa coincide com o ótimo.
+O guloso pega sempre a maior moeda $c \le V$ e passa a resolver $V - c$. Ele falha em alguns sistemas de moedas, porque neles a melhor escolha em cada passo não leva ao menor total. No contraexemplo dos testes da equipe, com as moedas $\{1, 3, 4\}$ e $V = 6$, o guloso pega $4 + 1 + 1$, 3 moedas, e o ótimo é $3 + 3$, 2 moedas. No mesmo teste, com $\{1, 5, 10, 25\}$ e $V = 37$, os dois acham 4 moedas.
 
-A **Programação Dinâmica** nunca falha porque o problema do troco sempre exibe **subestrutura ótima**: se uma solução ótima para o valor $v > 0$ contém uma moeda $c_i \le v$, então as moedas restantes formam necessariamente uma solução ótima para $v - c_i$ (caso contrário, substituir essa parte por uma solução menor melhoraria o ótimo de $v$, contradição). Isso fundamenta a recorrência:
+A PD não falha porque o troco tem subestrutura ótima. Se a solução ótima de $v > 0$ usa uma moeda $c_i \le v$, as outras moedas formam uma solução ótima de $v - c_i$. Se houvesse uma solução menor para $v - c_i$, essa solução mais $c_i$ daria uma solução menor para $v$, o que contradiz a hipótese. Daí vem a recorrência:
 
 $$dp[0] = 0, \qquad dp[v] = 1 + \min_{\substack{c_i \in M \\ c_i \le v}} dp[v - c_i]$$
 
-Calculando `dp[v]` para todo $v = 1, \dots, V$ de forma *bottom-up*, a PD avalia todas as primeiras escolhas possíveis sobre subproblemas ótimos já resolvidos, garantindo a quantidade mínima exata (ou indicando impossibilidade quando $dp[V] = \infty$).
+A PD calcula `dp[v]` para $v = 1, \dots, V$, do menor valor para o maior. Em cada valor, ela testa todas as primeiras moedas possíveis sobre subproblemas já resolvidos. Então `dp[V]` é o menor número de moedas, ou $\infty$ quando o troco é impossível.
 
----
+## Gráficos e discussão
 
-## 3. Benchmarks, Gráficos e Discussão
+Os experimentos rodam pela opção 11 do menu, compilados com `g++ -std=c++17 -Wall -Wextra -O2` e cronometrados com `std::chrono::steady_clock`. Cada ponto é a média de 5 execuções com as sementes `0` a `4`, com o desvio-padrão amostral. Os valores estão em `bench/benchmark.csv`, e os gráficos saem de `bench/graficos.py`. Os tempos estão em ms, e $\lg$ é o logaritmo na base 2.
 
-Os experimentos foram executados com `g++ -std=c++17 -Wall -Wextra -O2` e cronometrados via `std::chrono::steady_clock`. Cada ponto representa a **média e o desvio-padrão amostral de 5 execuções** com sementes distintas (`0` a `4`), gravados em `bench/benchmark.csv` e plotados por `bench/graficos.py`.
+### E1: union-find ingênuo × com rank e compressão de caminho
 
-### 3.1 Experimento E1 — Kruskal: Union-Find Ingênuo × Rank + Path Compression
+| $n = L \cdot C$ | UF Ingênuo (ms) | $t / n^2$ | UF Otimizado (ms) | $t / (n \lg n)$ |
+| -------------------: | -----------------------------: | ----------------------: | -------------------------: | ----------------------: |
+| 10.000 ($100^2$) | $8{,}096 \pm 0{,}978$ | $8{,}10 \times 10^{-8}$ | $2{,}007 \pm 0{,}212$ | $1{,}51 \times 10^{-5}$ |
+| 19.600 ($140^2$) | $31{,}773 \pm 2{,}428$ | $8{,}27 \times 10^{-8}$ |  |  |
+| 32.400 ($180^2$) | $129{,}846 \pm 11{,}338$ | $1{,}24 \times 10^{-7}$ | $6{,}380 \pm 0{,}263$ | $1{,}31 \times 10^{-5}$ |
+| 62.500 ($250^2$) | $597{,}819 \pm 40{,}623$ | $1{,}53 \times 10^{-7}$ |  |  |
+| 108.900 ($330^2$) | $2.086{,}064 \pm 87{,}831$ | $1{,}76 \times 10^{-7}$ | $24{,}449 \pm 0{,}331$ | $1{,}34 \times 10^{-5}$ |
+| 202.500 ($450^2$) | $9.142{,}543 \pm 209{,}475$ | $2{,}23 \times 10^{-7}$ |  |  |
+| 360.000 ($600^2$) | $32.004{,}100 \pm 1.353{,}026$ | $2{,}47 \times 10^{-7}$ | $95{,}141 \pm 3{,}227$ | $1{,}43 \times 10^{-5}$ |
+| 1.210.000 ($1100^2$) |  |  | $392{,}002 \pm 3{,}385$ | $1{,}60 \times 10^{-5}$ |
+| 4.000.000 ($2000^2$) |  |  | $1.698{,}804 \pm 63{,}653$ | $1{,}94 \times 10^{-5}$ |
 
-| $n = L \cdot C$ | UF Ingênuo: Média ± Desvio (ms) | Razão $t / n^2$ (ms) | UF Otimizado: Média ± Desvio (ms) | Razão $t / (n \lg n)$ (ms) |
-| ---: | ---: | ---: | ---: | ---: |
-| 2.500 ($50^2$) | $1{,}790 \pm 0{,}321$ | $2{,}86 \times 10^{-7}$ | — | — |
-| 4.900 ($70^2$) | $2{,}960 \pm 0{,}850$ | $1{,}23 \times 10^{-7}$ | — | — |
-| 10.000 ($100^2$) | $8{,}192 \pm 0{,}951$ | $8{,}19 \times 10^{-8}$ | $1{,}851 \pm 0{,}127$ | $1{,}39 \times 10^{-5}$ |
-| 32.400 ($180^2$) | $164{,}407 \pm 38{,}099$ | $1{,}57 \times 10^{-7}$ | $6{,}528 \pm 0{,}092$ | $1{,}34 \times 10^{-5}$ |
-| 108.900 ($330^2$) | $2.250{,}738 \pm 267{,}064$ | $1{,}90 \times 10^{-7}$ | $24{,}711 \pm 1{,}024$ | $1{,}36 \times 10^{-5}$ |
-| 360.000 ($600^2$) | $34.627{,}842 \pm 1.250{,}945$ | $2{,}67 \times 10^{-7}$ | $98{,}251 \pm 4{,}347$ | $1{,}48 \times 10^{-5}$ |
-| 1.210.000 ($1100^2$) | — *(> 300 s/exec.)* | — | $466{,}734 \pm 44{,}888$ | $1{,}91 \times 10^{-5}$ |
-| 4.000.000 ($2000^2$) | — | — | $2.067{,}285 \pm 437{,}589$ | $2{,}36 \times 10^{-5}$ |
+![Tempo do E1](bench/e1_tempo.png){width=49%} ![Razões do E1](bench/e1_razao_comparacao.png){width=49%}
 
-**Discussão:** em $n = 360.000$ ($600^2$), a versão otimizada é **352 vezes mais rápida** ($98{,}25\text{ ms}$ contra $34{,}63\text{ s}$). A série ingênua precisou ser encerrada em $600^2$ (acrescentando $50^2$ e $70^2$ para preservar 6 tamanhos) porque uma única execução em $1100^2$ ultrapassou 300 s sem concluir — reflexo direto do crescimento $O(n^2) = O(L^4)$ do *quick-union* sem heurísticas. Na versão otimizada, a razão $t/(n \lg n)$ permanece praticamente constante entre $1{,}34 \times 10^{-5}$ e $1{,}48 \times 10^{-5}\text{ ms}$ até $n = 360.000$, confirmando que o custo de `find`/`union` torna-se $O(\alpha(n)) \approx O(1)$ e o `mergesort` das paredes domina o tempo total; o aumento suave até $2{,}36 \times 10^{-5}\text{ ms}$ em $4 \cdot 10^6$ células decorre da saturação da cache L3 ao ordenar ~8 milhões de arestas. Já no ingênuo, $t/n^2$ cresce na cauda ($8{,}19 \times 10^{-8} \to 2{,}67 \times 10^{-7}\text{ ms}$) conforme árvores longas se formam e aumentam as faltas de cache nas cadeias de ponteiros.
+Em $n = 360.000$ ($600^2$), a versão otimizada leva $95{,}1\text{ ms}$, e a ingênua, $32{,}0\text{ s}$: a otimizada é 336 vezes mais rápida, e a diferença cresce com $n$, como a teoria prevê. A série ingênua para em $600^2$, e não em $2000^2$: pela razão medida em $600^2$, uma execução em $1100^2$ levaria cerca de 6 minutos, e uma em $2000^2$, cerca de 66 minutos, vezes 5 sementes. A razão $t/n^2$ do ingênuo não estabiliza: ela triplica, de $8{,}1 \times 10^{-8}$ para $2{,}5 \times 10^{-7}\text{ ms}$. Sem *rank* nem compressão, cada `findSet` percorre cadeias longas do vetor `representante`. Essas cadeias passam por posições espalhadas do vetor. Quanto maior $n$, mais desses acessos não acham o dado na cache. Na versão otimizada, $t/(n \lg n)$ fica entre $1{,}31$ e $1{,}51 \times 10^{-5}\text{ ms}$ até $n = 360.000$: o `mergesort` das paredes domina, e `find`/`union` custam $O(\alpha(n))$. A subida até $1{,}94 \times 10^{-5}\text{ ms}$ em $4 \cdot 10^6$ células vem, provavelmente, dos vetores de cerca de 8 milhões de paredes, que não cabem na cache.
 
-### 3.2 Experimento E2 — Kruskal + BFS × DFS Iterativa + BFS
+### E2: Kruskal × DFS iterativa, com BFS
 
-| $n = L \cdot C$ | Kruskal + BFS (ms) | Razão $t / (n \lg n)$ (ms) | DFS Iterativa + BFS (ms) | Razão $t / n$ (ms) |
-| ---: | ---: | ---: | ---: | ---: |
-| 10.000 ($100^2$) | $2{,}107 \pm 0{,}105$ | $1{,}59 \times 10^{-5}$ | $0{,}397 \pm 0{,}037$ | $3{,}97 \times 10^{-5}$ |
-| 32.400 ($180^2$) | $7{,}573 \pm 0{,}572$ | $1{,}56 \times 10^{-5}$ | $1{,}225 \pm 0{,}048$ | $3{,}78 \times 10^{-5}$ |
-| 108.900 ($330^2$) | $26{,}950 \pm 0{,}239$ | $1{,}48 \times 10^{-5}$ | $4{,}761 \pm 0{,}528$ | $4{,}37 \times 10^{-5}$ |
-| 360.000 ($600^2$) | $102{,}188 \pm 3{,}677$ | $1{,}54 \times 10^{-5}$ | $15{,}139 \pm 0{,}482$ | $4{,}21 \times 10^{-5}$ |
-| 1.210.000 ($1100^2$) | $446{,}494 \pm 16{,}769$ | $1{,}83 \times 10^{-5}$ | $53{,}471 \pm 2{,}670$ | $4{,}42 \times 10^{-5}$ |
-| 4.000.000 ($2000^2$) | $1.910{,}993 \pm 98{,}971$ | $2{,}18 \times 10^{-5}$ | $182{,}109 \pm 7{,}019$ | $4{,}55 \times 10^{-5}$ |
+| $n = L \cdot C$ | Kruskal + BFS (ms) | $t / (n \lg n)$ | DFS Iterativa + BFS (ms) | $t / n$ |
+| -------------------: | ------------------------: | ----------------------: | -----------------------: | ----------------------: |
+| 10.000 ($100^2$) | $2{,}240 \pm 0{,}334$ | $1{,}69 \times 10^{-5}$ | $0{,}819 \pm 1{,}006$ | $8{,}19 \times 10^{-5}$ |
+| 32.400 ($180^2$) | $7{,}421 \pm 0{,}058$ | $1{,}53 \times 10^{-5}$ | $1{,}439 \pm 0{,}243$ | $4{,}44 \times 10^{-5}$ |
+| 108.900 ($330^2$) | $27{,}102 \pm 0{,}363$ | $1{,}49 \times 10^{-5}$ | $4{,}281 \pm 0{,}101$ | $3{,}93 \times 10^{-5}$ |
+| 360.000 ($600^2$) | $99{,}991 \pm 0{,}964$ | $1{,}51 \times 10^{-5}$ | $14{,}710 \pm 0{,}424$ | $4{,}09 \times 10^{-5}$ |
+| 1.210.000 ($1100^2$) | $418{,}123 \pm 4{,}906$ | $1{,}71 \times 10^{-5}$ | $51{,}715 \pm 1{,}037$ | $4{,}27 \times 10^{-5}$ |
+| 4.000.000 ($2000^2$) | $1.699{,}733 \pm 9{,}582$ | $1{,}94 \times 10^{-5}$ | $179{,}031 \pm 4{,}845$ | $4{,}48 \times 10^{-5}$ |
 
-**Discussão:** ambos os fluxos escalam bem até $4 \cdot 10^6$ células, mas `DFS iterativa + BFS` executa em apenas $182{,}11\text{ ms}$ no maior tamanho — **10,5 vezes mais rápida** que `Kruskal + BFS` ($1{,}91\text{ s}$). A razão $t/n$ da `DFS + BFS` mantém-se notavelmente plana ($3{,}78 \times 10^{-5}$ a $4{,}55 \times 10^{-5}\text{ ms}$ ao longo de um fator $400\times$ em $n$), validando o comportamento $\Theta(n)$. No Kruskal + BFS, o termo adicional $\lg n$ da ordenação via `mergesort` somado à construção e embaralhamento das $\approx 2n$ paredes explica a diferença constante e crescente em relação à DFS, estabilizando $t/(n \lg n)$ em torno de $1{,}5\text{–}2{,}2 \times 10^{-5}\text{ ms}$. Estruturalmente (opção 13 do menu), a DFS tende a produzir corredores longos com menor número de becos sem saída, enquanto o Kruskal gera ramificações mais curtas e maior quantidade de folhas.
+![Tempo do E2](bench/e2_tempo.png){width=49%} ![Razões do E2](bench/e2_razao.png){width=49%}
 
-### 3.3 Experimento E3 — Rota de Moedas: Recursiva Ingênua × Programação Dinâmica
+Em $4 \cdot 10^6$ células, `DFS iterativa + BFS` leva $179\text{ ms}$, e `Kruskal + BFS`, $1{,}70\text{ s}$: a DFS é 9,5 vezes mais rápida. A partir de $n = 108.900$, a razão $t/n$ da `DFS + BFS` fica entre $3{,}9$ e $4{,}5 \times 10^{-5}\text{ ms}$, num intervalo em que $n$ cresce 37 vezes, o que confirma $\Theta(n)$. O primeiro ponto é ruído: o desvio ($1{,}006\text{ ms}$) é maior que a média ($0{,}819\text{ ms}$). O fator $\lg n$ do Kruskal vem do `mergesort` das cerca de $2n$ paredes. O *union-find* com *rank* e compressão e a BFS são quase lineares. Como $\lg n$ só vai de 13,3 a 21,9 entre $10^4$ e $4 \cdot 10^6$, o Kruskal também fica próximo de linear, com $t/(n \lg n)$ entre $1{,}49$ e $1{,}94 \times 10^{-5}\text{ ms}$. A opção 13 do menu compara a forma dos labirintos, com $300 \times 300$ células e 5 sementes. No Kruskal, o caminho médio de E a S tem 1.498,8 passos, e o labirinto tem 27.582 becos sem saída. Na DFS, o caminho tem 19.916 passos, e há 9.010,6 becos. A DFS cava corredores longos, e o Kruskal faz mais ramos.
 
-| Grade ($L \times L$) | $n = L^2$ | Ingênua: Média ± Desvio (ms) | $t / \binom{2L-2}{L-1}$ (ms) | PD: Média ± Desvio (ms) | $t / n$ (ms) |
-| :---: | ---: | ---: | ---: | ---: | ---: |
-| $4 \times 4$ | 16 | $0{,}00024 \pm 0{,}00011$ | $1{,}20 \times 10^{-5}$ | — | — |
-| $6 \times 6$ | 36 | $0{,}00224 \pm 0{,}00015$ | $8{,}89 \times 10^{-6}$ | — | — |
-| $8 \times 8$ | 64 | $0{,}03040 \pm 0{,}00029$ | $8{,}86 \times 10^{-6}$ | — | — |
-| $11 \times 11$ | 121 | $1{,}65648 \pm 0{,}01502$ | $8{,}97 \times 10^{-6}$ | — | — |
-| $16 \times 16$ | 256 | $1.515{,}107 \pm 6{,}010$ | $9{,}77 \times 10^{-6}$ | $0{,}0113 \pm 0{,}0206$ | $4{,}41 \times 10^{-5}$ |
-| $64 \times 64$ | 4.096 | — | — | $0{,}0187 \pm 0{,}0013$ | $4{,}58 \times 10^{-6}$ |
-| $256 \times 256$ | 65.536 | — | — | $0{,}2657 \pm 0{,}0122$ | $4{,}05 \times 10^{-6}$ |
-| $1024 \times 1024$ | 1.048.576 | — | — | $3{,}4798 \pm 0{,}1769$ | $3{,}32 \times 10^{-6}$ |
-| $2048 \times 2048$ | 4.194.304 | — | — | $15{,}6238 \pm 1{,}1903$ | $3{,}72 \times 10^{-6}$ |
+### E3: rota de moedas ingênua × PD
 
-*(Os menores pontos da ingênua, $2 \times 2$ com $0{,}00010\text{ ms}$ e $3 \times 3$ com $0{,}00012\text{ ms}$, e os intermediários da PD, $32^2$, $128^2$ e $512^2$, constam integralmente no `benchmark.csv` e nos gráficos.)*
+| Grade | $n = L^2$ | Ingênua (ms) | $t / \binom{2L-2}{L-1}$ | PD (ms) | $t / n$ |
+| :----------------: | --------: | -------------------------: | ----------------------: | ------------------------: | ----------------------: |
+| $2 \times 2$ | 4 | $0{,}00132 \pm 0{,}00278$ | $6{,}60 \times 10^{-4}$ |  |  |
+| $3 \times 3$ | 9 | $0{,}00010 \pm 0{,}00007$ | $1{,}67 \times 10^{-5}$ |  |  |
+| $4 \times 4$ | 16 | $0{,}00022 \pm 0{,}00005$ | $1{,}10 \times 10^{-5}$ |  |  |
+| $6 \times 6$ | 36 | $0{,}00222 \pm 0{,}00016$ | $8{,}81 \times 10^{-6}$ |  |  |
+| $8 \times 8$ | 64 | $0{,}02976 \pm 0{,}00031$ | $8{,}67 \times 10^{-6}$ |  |  |
+| $11 \times 11$ | 121 | $1{,}744 \pm 0{,}163$ | $9{,}44 \times 10^{-6}$ |  |  |
+| $16 \times 16$ | 256 | $1.517{,}730 \pm 14{,}290$ | $9{,}78 \times 10^{-6}$ | $0{,}00352 \pm 0{,}00396$ | $1{,}38 \times 10^{-5}$ |
+| $32 \times 32$ | 1.024 |  |  | $0{,}00506 \pm 0{,}00216$ | $4{,}94 \times 10^{-6}$ |
+| $64 \times 64$ | 4.096 |  |  | $0{,}01246 \pm 0{,}00303$ | $3{,}04 \times 10^{-6}$ |
+| $128 \times 128$ | 16.384 |  |  | $0{,}0765 \pm 0{,}0247$ | $4{,}67 \times 10^{-6}$ |
+| $256 \times 256$ | 65.536 |  |  | $0{,}2423 \pm 0{,}0143$ | $3{,}70 \times 10^{-6}$ |
+| $512 \times 512$ | 262.144 |  |  | $0{,}8909 \pm 0{,}1274$ | $3{,}40 \times 10^{-6}$ |
+| $1024 \times 1024$ | 1.048.576 |  |  | $3{,}505 \pm 0{,}351$ | $3{,}34 \times 10^{-6}$ |
+| $2048 \times 2048$ | 4.194.304 |  |  | $15{,}272 \pm 0{,}781$ | $3{,}64 \times 10^{-6}$ |
 
-**Discussão:** a explosão combinatória fica evidente em $16 \times 16$ ($n = 256$), onde a recursão ingênua percorre $\binom{30}{15} = 155.117.520$ caminhos e gasta **$1{,}52\text{ s}$**, enquanto a PD resolve a mesma grade em **$0{,}011\text{ ms}$** (ganho superior a $134.000\times$) e chega a $2048 \times 2048$ ($4{,}19 \times 10^6$ células) em apenas **$15{,}62\text{ ms}$**. Assim que o tempo supera o ruído de relógio ($L \ge 6$), a razão $t / \binom{2L-2}{L-1}$ da ingênua estabiliza com precisão em **$8{,}9\text{–}9{,}8 \times 10^{-6}\text{ ms}$ por caminho**. Na PD, o primeiro ponto ($n = 256$) sofre ruído de aquecimento/alocação inicial (desvio de $0{,}021\text{ ms}$); a partir de $n = 4.096$, $t/(L \cdot C)$ converge para uma constante entre **$3{,}3 \times 10^{-6}$ e $4{,}6 \times 10^{-6}\text{ ms/célula}$**, validando $\Theta(L \cdot C)$.
+![Tempo do E3](bench/e3_tempo.png){width=32%} ![Razão da ingênua](bench/e3_razao_ingenua.png){width=32%} ![Razão da PD](bench/e3_razao_pd.png){width=32%}
 
-### 3.4 Experimento E4 — Par Mais Próximo: Força Bruta × Divisão e Conquista
+Em $16 \times 16$, a recursão ingênua percorre $\binom{30}{15} = 155.117.520$ caminhos e gasta $1{,}52\text{ s}$, enquanto a PD resolve a mesma grade em $0{,}0035\text{ ms}$ e chega a $2048 \times 2048$ ($4{,}19 \times 10^6$ células) em $15{,}3\text{ ms}$. Até $4 \times 4$, o tempo da ingênua é da ordem de $10^{-4}\text{ ms}$, perto da resolução do relógio, e em $2 \times 2$ o desvio passa da média. A partir de $6 \times 6$, a razão $t / \binom{2L-2}{L-1}$ fica entre $8{,}7$ e $9{,}8 \times 10^{-6}\text{ ms}$ por caminho, o que confirma o crescimento exponencial. Na PD, o ponto de $16 \times 16$ também é ruído (desvio maior que a média). A partir de $32 \times 32$, $t/(L \cdot C)$ fica entre $3{,}0$ e $4{,}9 \times 10^{-6}\text{ ms}$ por célula, o que confirma $\Theta(L \cdot C)$.
 
-| $n$ (itens) | Força Bruta (ms) | Razão $t / n^2$ (ms) | Divisão e Conquista (ms) | Razão $t / (n \lg n)$ (ms) |
-| ---: | ---: | ---: | ---: | ---: |
-| 500 | $0{,}573 \pm 0{,}010$ | $2{,}29 \times 10^{-6}$ | $0{,}114 \pm 0{,}005$ | $2{,}55 \times 10^{-5}$ |
-| 1.000 | $2{,}254 \pm 0{,}022$ | $2{,}25 \times 10^{-6}$ | $0{,}233 \pm 0{,}005$ | $2{,}34 \times 10^{-5}$ |
-| 2.000 | $9{,}039 \pm 0{,}098$ | $2{,}26 \times 10^{-6}$ | $0{,}517 \pm 0{,}030$ | $2{,}36 \times 10^{-5}$ |
-| 4.000 | $37{,}018 \pm 1{,}613$ | $2{,}31 \times 10^{-6}$ | $1{,}177 \pm 0{,}068$ | $2{,}46 \times 10^{-5}$ |
-| 8.000 | $146{,}867 \pm 2{,}267$ | $2{,}29 \times 10^{-6}$ | $2{,}417 \pm 0{,}034$ | $2{,}33 \times 10^{-5}$ |
-| 16.000 | $583{,}341 \pm 2{,}129$ | $2{,}28 \times 10^{-6}$ | $5{,}262 \pm 0{,}057$ | $2{,}35 \times 10^{-5}$ |
-| 64.000 | — | — | $24{,}914 \pm 0{,}417$ | $2{,}44 \times 10^{-5}$ |
-| 256.000 | — | — | $120{,}245 \pm 2{,}329$ | $2{,}61 \times 10^{-5}$ |
-| 1.024.000 | — | — | $690{,}734 \pm 73{,}060$ | $3{,}38 \times 10^{-5}$ |
+### E4: par mais próximo, força bruta × divisão e conquista
 
-*(Os pontos intermediários de D&C — $32\text{k}$, $128\text{k}$ e $512\text{k}$ — também estão presentes em `benchmark.csv` e nos gráficos.)*
+| $n$ (itens) | Força Bruta (ms) | $t / n^2$ | Divisão e Conquista (ms) | $t / (n \lg n)$ |
+| ----------: | ----------------------: | ----------------------: | -----------------------: | ----------------------: |
+| 500 | $0{,}553 \pm 0{,}013$ | $2{,}21 \times 10^{-6}$ | $0{,}112 \pm 0{,}005$ | $2{,}49 \times 10^{-5}$ |
+| 1.000 | $2{,}263 \pm 0{,}185$ | $2{,}26 \times 10^{-6}$ | $0{,}236 \pm 0{,}006$ | $2{,}37 \times 10^{-5}$ |
+| 2.000 | $9{,}460 \pm 0{,}877$ | $2{,}37 \times 10^{-6}$ | $0{,}513 \pm 0{,}018$ | $2{,}34 \times 10^{-5}$ |
+| 4.000 | $36{,}163 \pm 0{,}564$ | $2{,}26 \times 10^{-6}$ | $1{,}103 \pm 0{,}036$ | $2{,}31 \times 10^{-5}$ |
+| 8.000 | $145{,}670 \pm 2{,}132$ | $2{,}28 \times 10^{-6}$ | $2{,}449 \pm 0{,}083$ | $2{,}36 \times 10^{-5}$ |
+| 16.000 | $575{,}563 \pm 4{,}159$ | $2{,}25 \times 10^{-6}$ | $5{,}498 \pm 0{,}375$ | $2{,}46 \times 10^{-5}$ |
+| 32.000 |  |  | $11{,}565 \pm 0{,}254$ | $2{,}42 \times 10^{-5}$ |
+| 64.000 |  |  | $23{,}774 \pm 0{,}646$ | $2{,}33 \times 10^{-5}$ |
+| 128.000 |  |  | $53{,}484 \pm 1{,}388$ | $2{,}46 \times 10^{-5}$ |
+| 256.000 |  |  | $117{,}088 \pm 2{,}649$ | $2{,}55 \times 10^{-5}$ |
+| 512.000 |  |  | $267{,}933 \pm 4{,}612$ | $2{,}76 \times 10^{-5}$ |
+| 1.024.000 |  |  | $628{,}645 \pm 6{,}272$ | $3{,}08 \times 10^{-5}$ |
 
-**Discussão:** na força bruta, cada duplicação de $n$ multiplica o tempo quase exatamente por 4 ($0{,}57 \to 2{,}25 \to 9{,}04 \to 37{,}02 \to 146{,}87 \to 583{,}34\text{ ms}$), mantendo $t/n^2$ rigorosamente estável em **$2{,}25\text{–}2{,}31 \times 10^{-6}\text{ ms}$**. Em $n = 16.000$, a Divisão e Conquista já é **110,9 vezes mais rápida** ($5{,}26\text{ ms}$ vs. $583{,}34\text{ ms}$), e processa mais de **$10^6$ itens** ($1.024.000$) em apenas **$0{,}69\text{ s}$** — volume que demandaria cerca de 40 minutos na força bruta. A razão $t/(n \lg n)$ mantém-se estável em torno de **$2{,}33\text{–}2{,}61 \times 10^{-5}\text{ ms}$** até $n = 256.000$, confirmando a previsão do Teorema Mestre, com discreta elevação para $3{,}38 \times 10^{-5}\text{ ms}$ em $1{,}024 \times 10^6$ pontos devido ao tráfego de memória principal nos vetores auxiliares $P_x$, $P_y$ e da faixa central.
+![Tempo do E4](bench/e4_tempo.png){width=32%} ![Razão da força bruta](bench/e4_razao_fb.png){width=32%} ![Razão da divisão e conquista](bench/e4_razao_dc.png){width=32%}
 
----
+Na força bruta, cada vez que $n$ dobra, o tempo fica cerca de 4 vezes maior, e $t/n^2$ fica entre $2{,}21$ e $2{,}37 \times 10^{-6}\text{ ms}$. Em $n = 16.000$, a divisão e conquista é 105 vezes mais rápida ($5{,}50\text{ ms}$ contra $575{,}6\text{ ms}$) e processa $1.024.000$ itens em $0{,}63\text{ s}$. Pela razão medida, a força bruta levaria cerca de 39 minutos com esses itens. A razão $t/(n \lg n)$ fica entre $2{,}31$ e $2{,}55 \times 10^{-5}\text{ ms}$ até $n = 256.000$, como o Teorema Mestre prevê. A subida até $3{,}08 \times 10^{-5}\text{ ms}$ em $1{,}024 \times 10^6$ itens vem, provavelmente, dos vetores auxiliares `porX_`, `porY_` e `aux_`, que deixam de caber na cache.
 
-## 4. Tabela de Divisão de Tarefas (Quem Fez o Quê) *(~0,5 pág.)*
+## Quem fez o quê
 
 | Integrante | Requisitos | Módulos / Algoritmos Implementados | Entregas e Tarefas Complementares |
-| :--- | :--- | :--- | :--- |
-| **Raimundo Nonato** | RF1, RF3, RF4 | `grafo`, `desenho`, `labirinto`, `geracao_dfs` (recursiva e iterativa), `verificacao`, `bfs`, `comparacao` (Kruskal × DFS) | Estrutura do repositório, `Makefile`, leitura/gravação e casos-limite de `labirinto.txt`, menu interativo (`main.cpp`) e `README.md` |
-| **Antônio Kássio** | RF2, RF5 | `union_find` (ingênuo e otimizado com *rank* + *path compression*), `kruskal` (com Fisher-Yates), `heap` genérica (Max-Heap e Min-Heap), `ranking`, `partida` (simulação por turnos) | Leitores de `jogadores.txt` e `eventos.txt`, `gerador.cpp`, integração de E1/E2 no benchmark, proposta de 1 página e consolidação do relatório |
-| **Breno Daniel** | RF6, RF7, RF8, RF9 | `moedas` (rota ingênua/PD e troco PD/guloso), `par_mais_proximo` (D&C e força bruta), `mergesort` genérico e estável, `fila` FIFO e `pilha` | Leitores de `moedas.txt`, `loja.txt` e `itens.txt`, infraestrutura de benchmark (`benchmark.cpp/.hpp`), geração de `bench/benchmark.csv`, script `bench/graficos.py` e testes automatizados |
-
----
+| :------------- | :--------- | :------------------------------------- | :------------------------------------- |
+| Raimundo Nonato | RF1, RF3, RF4 | `grafo`, `desenho`, `labirinto`, `geracao_dfs` (recursiva e iterativa), `verificacao`, `bfs`, `comparacao` (Kruskal × DFS) | Estrutura do repositório, `Makefile`, leitura/gravação e casos-limite de `labirinto.txt`, menu interativo (`main.cpp`) e `README.md` |
+| Antônio Kássio | RF2, RF5 | `union_find` (ingênuo e otimizado com *rank* + *path compression*), `kruskal` (com Fisher-Yates), `heap` genérica (Max-Heap e Min-Heap), `ranking`, `partida` (simulação por turnos) | Leitores de `jogadores.txt` e `eventos.txt`, `gerador.cpp`, integração de E1/E2 no benchmark, proposta de 1 página e consolidação do relatório |
+| Breno Daniel | RF6, RF7, RF8, RF9 | `moedas` (rota ingênua/PD e troco PD/guloso), `par_mais_proximo` (D&C e força bruta), `mergesort` genérico e estável, `fila` FIFO e `pilha` | Leitores de `moedas.txt`, `loja.txt` e `itens.txt`, infraestrutura de benchmark (`benchmark.cpp/.hpp`), geração de `bench/benchmark.csv`, script `bench/graficos.py` e testes automatizados |
