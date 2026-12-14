@@ -149,6 +149,7 @@ private:
     std::vector<Medida>& medidas_;
 };
 
+// Complexidade: Θ(K · EXECUCOES) medições, com K tamanhos.
 // Invariante do laço: medidas_ tem um ponto para cada tamanho já medido, na ordem de tamanhos.
 template <typename Instancia, std::size_t K>
 void Experimentos::rodar(const Serie& serie, const int (&tamanhos)[K], Instancia (*gerar)(int, unsigned), void (*algoritmo)(const Instancia&)) {
@@ -159,6 +160,7 @@ void Experimentos::rodar(const Serie& serie, const int (&tamanhos)[K], Instancia
 
 }
 
+// Complexidade: Θ(k) de tempo, com k execuções.
 Resumo resumir(const std::vector<double>& tempos) {
     const double k = tempos.size();
     double soma = 0.0;
