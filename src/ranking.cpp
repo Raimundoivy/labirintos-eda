@@ -2,6 +2,7 @@
 #include <fstream> 
 #include <sstream>
 
+// Complexidade: O(lg k) de tempo, para k jogadores.
 int Ranking :: inserir(const std::string &nome, int pontuacao){
     int id = static_cast<int>(pos.size());
     pos.push_back(-1);
@@ -9,12 +10,14 @@ int Ranking :: inserir(const std::string &nome, int pontuacao){
     return id;
 };
 
+// Complexidade: O(lg k) de tempo, para k jogadores.
 Jogador Ranking :: extrairMaximo(){
     Jogador melhor = heap.extrairTopo();
     pos[melhor.id] = -1;
     return melhor;
 };
 
+// Complexidade: O(lg k) de tempo, para k jogadores.
 void Ranking :: alterarPontuacao(int id, int novaPontuacao){
     if (id < 0 || id >= static_cast<int>(pos.size()) || pos[id] == -1) {
         throw std::out_of_range("Jogador inexistente ou ja removido do ranking");
@@ -26,6 +29,8 @@ void Ranking :: alterarPontuacao(int id, int novaPontuacao){
     heap.atualizar(idx, atualizado);
 };
 
+// Invariante do laço: resultado guarda os i jogadores de maior pontuação, em ordem decrescente.
+// Complexidade: Θ(k) de tempo e de espaço, para k jogadores, pela cópia do heap.
 std::vector<Jogador> Ranking :: top10() const {
     Heap<Jogador, CompJogador> copia(heap.dados());
     std::vector<Jogador> resultado;
@@ -40,6 +45,9 @@ std::vector<Jogador> Ranking :: top10() const {
     return resultado;
 };
 
+// Invariante do laço: resultado está em ordem decrescente de pontuação, e os empates em resultado[0..i-1]
+// já estão ordenados por nome e id.
+// Complexidade: Θ(k lg k) de tempo e Θ(k) de espaço, para k jogadores.
 std::vector<Jogador> Ranking :: rankingCompleto() const {
     Heap<Jogador, CompJogador> copia(heap.dados());
     copia.heapSort();
@@ -78,6 +86,8 @@ std::vector<Jogador> Ranking :: rankingCompleto() const {
     return resultado;
 };
 
+// Invariante do laço: carregados guarda os i jogadores das linhas 2 a i + 1, na ordem do arquivo.
+// Complexidade: Θ(k) de tempo e de espaço, para k jogadores, com o heap montado de baixo para cima.
 bool Ranking :: carregarArquivo(const std::string& caminho, std::string& erro){
     std::ifstream arq(caminho);
     if (!arq.is_open()) {

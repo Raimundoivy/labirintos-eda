@@ -22,7 +22,6 @@ void testarJogadores() {
     assert(gerador::gerarJogadores(arq1, -1, 42) == false);
     assert(gerador::gerarJogadores(arq1, 15, 42) == true);
     assert(gerador::gerarJogadores(arq2, 15, 42) == true);
-    assert(gerador::gerarJogadores(arq2, 1000000, 42) == true);
 
     // Mesma semente deve gerar arquivos identicos
     assert(lerArquivoInteiro(arq1) == lerArquivoInteiro(arq2));
@@ -32,6 +31,7 @@ void testarJogadores() {
     assert(r.carregarArquivo(arq1, erro) == true);
     assert(erro.empty());
     assert(r.rankingCompleto().size() == 15);
+    assert(gerador::gerarJogadores(arq2, 1000000, 42) == true);
 
     std::remove(arq1.c_str());
     std::remove(arq2.c_str());

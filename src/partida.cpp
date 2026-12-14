@@ -5,6 +5,8 @@
 #include <sstream>
 #include <utility>
 
+// Invariante do laço: eventos guarda os i eventos das linhas 2 a i + 1, na ordem do arquivo.
+// Complexidade: Θ(k) de tempo e de espaço, para k eventos.
 bool carregarEventos(const std::string& caminho, std::vector<Evento>& eventos, std::string& erro) {
     eventos.clear();
     erro.clear();
@@ -61,6 +63,10 @@ bool carregarEventos(const std::string& caminho, std::vector<Evento>& eventos, s
     return true;
 }
 
+// Invariante do laço: caminho[idx] é a célula do jogador, e todo evento com turno até resumo.turnos
+// já saiu da min-heap para mapaEventos.
+// Complexidade: O(L * C + k lg k + (a + 1) * p) de tempo, para k eventos, a armadilhas acionadas
+// e p células no caminho.
 ResumoPartida simularPartida(const Labirinto& lab, const std::vector<Evento>& eventos, std::ostream& saida, int turnosMelhora, int passosDica) {
     ResumoPartida resumo;
     const Grafo& g = lab.grafo;

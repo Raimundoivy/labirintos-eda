@@ -13,6 +13,8 @@ namespace {
 
 namespace gerador {
 
+    // Invariante do laço: o arquivo tem a linha de k e os jogadores 1 a i - 1.
+    // Complexidade: Θ(k) de tempo, para k jogadores.
     bool gerarJogadores(const std::string& caminho, int qtd, unsigned semente){
         if (qtd < 0) {
             return false;
@@ -34,6 +36,8 @@ namespace gerador {
         return arq.good();
     };
 
+    // Invariante do laço: o arquivo tem a linha de k e os i primeiros eventos, nenhum na entrada nem na saída quando L * C > 2.
+    // Complexidade: Θ(k) de tempo esperado, para k eventos.
     bool gerarEventos(const std::string& caminho, int qtd, int linhas, int colunas, unsigned semente, int turnoMax){
         if (qtd < 0 || linhas <= 0 || colunas <= 0 || turnoMax < 1) {
             return false;
@@ -67,6 +71,8 @@ namespace gerador {
             return arq.good();
     };
 
+    // Invariante do laço: o arquivo tem a linha de L e C e as i primeiras linhas da grade.
+    // Complexidade: Θ(L * C) de tempo.
     bool gerarMoedas(const std::string& caminho, int linhas, int colunas, unsigned semente, int valorMax){
         if (linhas <= 0 || colunas <= 0 || valorMax < 0) {
             return false;
@@ -98,6 +104,8 @@ namespace gerador {
         return arq.good();
     };
 
+    // Invariante do laço: o arquivo tem a linha de n e os i primeiros itens.
+    // Complexidade: Θ(n) de tempo, para n itens.
     bool gerarItens(const std::string& caminho, int qtd, double limiteCoord, unsigned semente){
         if (qtd < 0 || limiteCoord <= 0.0) {
             return false;
@@ -120,3 +128,4 @@ namespace gerador {
 
         return arq.good();
     };
+}
