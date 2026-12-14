@@ -4,12 +4,15 @@
 
 #include <string>
 
+using namespace std;
+const int LIMITE_TROCO = 1000000;
+
 struct Loja {
-    std::vector<int> moedas;
-    std::vector<int> valores;
+    vector<int> moedas;
+    vector<int> valores;
 };
 
 // Os três lançam ErroArquivo quando o arquivo não abre ou foge do formato.
-std::vector<std::vector<int>> lerMoedas(const std::string& caminho);
-Loja lerLoja(const std::string& caminho);
-std::vector<Item> lerItens(const std::string& caminho);
+vector<vector<int>> lerMoedas(const string& caminho);
+Loja lerLoja(const string& caminho);
+vector<Item> lerItens(const string& caminho);

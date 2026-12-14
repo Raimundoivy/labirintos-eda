@@ -34,6 +34,8 @@ void testaLoja() {
     assert((loja.valores == std::vector<int>{6, 5}));
     assert(erroDe(lerLoja, "dados/malformados/loja_moeda_zero.txt") == "linha 1: as moedas precisam ser inteiros maiores que zero");
     assert(erroDe(lerLoja, "dados/malformados/loja_sem_valores.txt") == "linha 2: falta a linha com os valores de troco");
+    assert(erroDe(lerLoja, "dados/malformados/loja_troco_enorme.txt") == "linha 2: os valores de troco precisam ser inteiros entre 0 e 1000000");
+    assert((lerLoja("dados/limites/loja_troco_maximo.txt").valores == std::vector<int>{LIMITE_TROCO}));
 }
 
 void testaItens() {

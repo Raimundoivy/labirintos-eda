@@ -34,6 +34,8 @@ bool veioDeCima(const Tabela& dp, int i, int j) {
 
 // Reconstrói a rota de trás para a frente e depois a inverte.
 // Complexidade: O(L + C) de tempo.
+// Invariante do laço: rota guarda as células do caminho ótimo depois de (i, j), de trás para a frente,
+// e a soma ótima de (0,0) até (i, j) é dp[i][j].
 void reconstruirRota(const Tabela& dp, std::vector<Posicao>& rota) {
     int i = static_cast<int>(dp.size()) - 1;
     int j = static_cast<int>(dp[0].size()) - 1;
@@ -70,6 +72,8 @@ int rotaMoedasPD(const std::vector<std::vector<int>>& grade, std::vector<Posicao
 
 // Troco PD. Devolve -1 quando não há troco.
 // Complexidade: O(valor * n) de tempo e O(valor) de espaço.
+// Invariante do laço: no início da volta i, dp[v] é o menor número de moedas que formam v,
+// para todo 0 <= v < i (ou limite, se v não pode ser formado).
 int trocoPD(const std::vector<int>& moedas, int valor) {
     const int limite = valor + 1;
     std::vector<int> dp(valor + 1, limite);
@@ -86,6 +90,7 @@ int trocoPD(const std::vector<int>& moedas, int valor) {
 
 // Troco guloso: soma as moedas da maior para a menor. Devolve -1 quando sobra resto.
 // Complexidade: O(n log n) de tempo.
+// Invariante do laço: valor = (soma das moedas já escolhidas) + restante, e total conta as moedas escolhidas.
 int trocoGuloso(const std::vector<int>& moedas, int valor) {
     std::vector<int> ord = moedas;
     mergesort(ord, std::greater<int>());
