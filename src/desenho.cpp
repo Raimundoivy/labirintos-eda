@@ -20,8 +20,8 @@ void marcar(std::vector<std::string>& grade, const Labirinto& lab, const Marcas&
     for (std::size_t k = 1; k < marcas.caminho.size(); ++k) {
         passagem(grade, g, marcas.caminho[k - 1], marcas.caminho[k]) = simbolo::CAMINHO;
     }
-    marcarCelulas(grade, g, marcas.itens, simbolo::ITEM);
     marcarCelulas(grade, g, marcas.moedas, simbolo::MOEDA);
+    marcarCelulas(grade, g, marcas.itens, simbolo::ITEM);
 
     celula(grade, g, lab.saida) = simbolo::SAIDA;
     celula(grade, g, lab.entrada) = simbolo::ENTRADA;

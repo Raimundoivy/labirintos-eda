@@ -114,6 +114,15 @@ void testaOrdenacaoNoMenu() {
            std::string::npos);
 }
 
+void testaMoedasEItensNoDesenho() {
+    digitar("1\ndados/exemplo_3x3.txt\n15\ndados/moedas.txt\ndados/limites/itens_repetidos.txt\n12\n6\n7\n42\n15\ndados/moedas.txt\n0\n");
+    saida.str("");
+    programa();
+    const std::string tela = saida.str();
+    assert(tela.find("#######\n#E $  #\n##### #\n#$ *#$#\n# ### #\n#  $ S#\n#######\n") != std::string::npos);
+    assert(tela.find("o moedas.txt precisa ter o mesmo L e o mesmo C do labirinto") != std::string::npos);
+}
+
 }
 
 int main() {
@@ -127,6 +136,7 @@ int main() {
     testaKruskalNoMenu();
     testaComparacao();
     testaOrdenacaoNoMenu();
+    testaMoedasEItensNoDesenho();
     std::cin.rdbuf(teclado);
     std::cout.rdbuf(tela);
     std::cout << "teste_menu: ok\n";

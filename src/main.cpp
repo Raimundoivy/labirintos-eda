@@ -8,6 +8,7 @@
 #include "kruskal.hpp"
 #include "comparacao.hpp"
 
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <optional>
@@ -234,6 +235,52 @@ void ordenarItens(std::optional<Labirinto>&) {
     comArquivo([](const std::string& caminho) { mostrarOrdenados(lerItens(caminho)); });
 }
 
+// Invariante do laço: celulas tem as células das linhas 0 a i - 1 com moeda.
+// Complexidade: Θ(L * C) de tempo.
+std::vector<int> celulasComMoeda(const Grafo& g, const std::vector<std::vector<int>>& grade) {
+    std::vector<int> celulas;
+    for (int i = 0; i < g.linhas(); ++i) {
+        for (int j = 0; j < g.colunas(); ++j) {
+            if (grade[i][j] > 0) {
+                celulas.push_back(g.vertice(i, j));
+            }
+        }
+    }
+    return celulas;
+}
+
+// Invariante do laço: celulas tem as células dos itens já vistos que caem dentro da grade.
+// Complexidade: Θ(n) de tempo, para n itens.
+std::vector<int> celulasComItem(const Grafo& g, const std::vector<Item>& itens) {
+    std::vector<int> celulas;
+    for (const Item& item : itens) {
+        const double i = std::floor(item.y);
+        const double j = std::floor(item.x);
+        if (i >= 0 && i < g.linhas() && j >= 0 && j < g.colunas()) {
+            celulas.push_back(g.vertice(static_cast<int>(i), static_cast<int>(j)));
+        }
+    }
+    return celulas;
+}
+
+void desenharMapa(const Labirinto& lab, const std::vector<std::vector<int>>& grade) {
+    const Grafo& g = lab.grafo;
+    if (static_cast<int>(grade.size()) != g.linhas() || static_cast<int>(grade[0].size()) != g.colunas()) {
+        std::cout << "o moedas.txt precisa ter o mesmo L e o mesmo C do labirinto\n";
+        return;
+    }
+    comArquivo([&lab, &grade](const std::string& caminho) {
+        Marcas marcas;
+        marcas.moedas = celulasComMoeda(lab.grafo, grade);
+        marcas.itens = celulasComItem(lab.grafo, lerItens(caminho));
+        imprimir(std::cout, desenhar(lab, marcas));
+    });
+}
+
+void desenharComMoedasEItens(std::optional<Labirinto>& lab) {
+    comArquivo([&lab](const std::string& caminho) { desenharMapa(*lab, lerMoedas(caminho)); });
+}
+
 void benchmark(std::optional<Labirinto>&) {
     comArquivo([](const std::string& caminho) {
         std::ofstream csv(caminho);
@@ -303,6 +350,7 @@ const Opcao OPCOES[] = {
     {"Gerar labirinto por Kruskal", false, gerarPorKruskal},
     {"Comparar Kruskal e DFS", false, compararGeradores},
     {"Ordenar itens pelo mergesort (itens.txt)", false, ordenarItens},
+    {"Desenhar com moedas e itens (moedas.txt e itens.txt)", true, desenharComMoedasEItens},
 };
 
 const int NUM_OPCOES = sizeof(OPCOES) / sizeof(OPCOES[0]);
