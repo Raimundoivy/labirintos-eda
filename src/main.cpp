@@ -16,6 +16,10 @@
 #include <optional>
 #include <sstream>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 namespace {
 
 template <typename T>
@@ -518,6 +522,10 @@ void executar(int opcao, std::optional<Labirinto>& lab) {
 // Invariante do laço: lab está vazio ou guarda o labirinto da última opção que o carregou, gerou ou mudou.
 // Complexidade: Θ(n) de tempo por volta, para n opções, mais o custo da opção escolhida.
 int main() {
+    #ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+    #endif
     std::optional<Labirinto> lab;
     int opcao = 0;
     while (!std::cin.eof()) {

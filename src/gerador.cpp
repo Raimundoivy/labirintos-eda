@@ -1,7 +1,6 @@
 #include "gerador.hpp"
 #include <random>
 #include <fstream>
-#include <set>
 
 namespace {
 
@@ -121,43 +120,3 @@ namespace gerador {
 
         return arq.good();
     };
-
-    bool gerarLoja(const std::string& caminho, int qtdMoedas, int qtdValores, unsigned semente, int moedaMax, int valorMax){
-        if (qtdMoedas <= 0 || qtdValores <= 0 || moedaMax < qtdMoedas || valorMax < 0) {
-            return false;
-        }
-
-        std::ofstream arq(caminho);
-        if (!arq.is_open()) {
-            return false;
-        }
-
-        std::mt19937 rng(semente);
-
-        std::set<int> moedas;
-        moedas.insert(1);
-        while (static_cast<int>(moedas.size()) < qtdMoedas) {
-            moedas.insert(sortearInt(rng, 2, moedaMax));
-        }
-
-        bool primeiro = true;
-        for (int m : moedas) {
-            if (!primeiro) {
-                arq << ' ';
-            }
-            arq << m;
-            primeiro = false;
-        }
-        arq << '\n';
-
-        for (int i = 0; i < qtdValores; ++i) {
-            if (i > 0) {
-                arq << ' ';
-            }
-            arq << sortearInt(rng, 0, valorMax);
-        }
-        arq << '\n';
-
-        return arq.good();
-    };
-}

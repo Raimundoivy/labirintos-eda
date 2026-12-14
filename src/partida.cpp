@@ -29,7 +29,6 @@ bool carregarEventos(const std::string& caminho, std::vector<Evento>& eventos, s
         return false;
     }
 
-    eventos.reserve(static_cast<size_t>(qtd));
     for (int i = 0; i < qtd; ++i) {
         if (!std::getline(arq, linha)) {
             erro = "faltam linhas no arquivo de eventos";
@@ -118,19 +117,20 @@ ResumoPartida simularPartida(const Labirinto& lab, const std::vector<Evento>& ev
 
             if (tipo == "ARMADILHA") {
                 ++resumo.armadilhasAcionadas;
-                // saida << "[Turno " << resumo.turnos << "] Voce caiu numa armadilha!\n";
+                saida << "[Turno " << resumo.turnos << "] Você caiu numa armadilha!\n";
                 idx = 0; // volta para lab.entrada
                 break;   // encerra o movimento restante deste turno
             } else if (tipo == "MELHORA") {
                 ++resumo.melhorasAcionadas;
                 turnosPassosDuplos += turnosMelhora;
-                // saida << "[Turno " << resumo.turnos << "] Voce obteve passos duplos por " << turnosMelhora << " turnos!\n";
+                saida << "[Turno " << resumo.turnos << "] Você obteve passos duplos por "
+                      << turnosMelhora << " turnos!\n";
             } else if (tipo == "DICA") {
                 ++resumo.dicasAcionadas;
-                // saida << "[Turno " << resumo.turnos << "] Voce obteve dicas do caminho!";
+                saida << "[Turno " << resumo.turnos << "] Você obteve dicas do caminho!";
                 for (int d = 1; d <= passosDica && idx + static_cast<size_t>(d) < caminho.size(); ++d) {
-                    // const int prox = caminho[idx + static_cast<size_t>(d)];
-                    // saida << " (" << g.linha(prox) << "," << g.coluna(prox) << ")";
+                    const int prox = caminho[idx + static_cast<size_t>(d)];
+                    saida << " (" << g.linha(prox) << "," << g.coluna(prox) << ")";
                 }
                 saida << '\n';
             }

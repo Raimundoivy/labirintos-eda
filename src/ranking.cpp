@@ -100,7 +100,6 @@ bool Ranking :: carregarArquivo(const std::string& caminho, std::string& erro){
     }
 
     std::vector<Jogador> carregados;
-    carregados.reserve(static_cast<size_t>(k));
 
     for (int i = 0; i < k; ++i) {
         if (!std::getline(arq, linha)) {
