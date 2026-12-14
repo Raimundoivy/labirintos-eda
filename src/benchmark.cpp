@@ -1,6 +1,9 @@
 #include "benchmark.hpp"
 #include "moedas.hpp"
 #include "par_mais_proximo.hpp"
+#include "bfs.hpp"
+#include "geracao_dfs.hpp"
+#include "kruskal.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -13,6 +16,9 @@ using Grade = std::vector<std::vector<int>>;
 
 constexpr int EXECUCOES = 5;
 
+const int LADOS_UF_INGENUO[] = {10, 20, 40, 60, 80, 100, 120, 150};
+const int LADOS_UF_OTIMIZADO[] = {10, 20, 40, 80, 120, 160, 250, 400, 500};
+const int LADOS_E2[] = {10, 20, 40, 80, 120, 160, 250, 400, 500};
 const int LADOS_INGENUA[] = {2, 3, 4, 6, 8, 11, 16};
 const int LADOS_PD[] = {16, 32, 64, 128, 256, 512, 1024, 2048};
 const int ITENS_FORCA_BRUTA[] = {500, 1000, 2000, 4000, 8000, 16000};
@@ -29,6 +35,15 @@ Grade gradeAleatoria(int lado, unsigned semente) {
     return grade;
 }
 
+struct PedidoLabirinto {
+    int lado;
+    unsigned semente;
+};
+
+PedidoLabirinto pedidoLabirinto(int lado, unsigned semente) {
+    return {lado, semente};
+}
+
 double coordenada(std::mt19937& gerador) {
     return gerador() / 4294967296.0 * 1e6;
 }
@@ -40,6 +55,10 @@ std::vector<Item> itensAleatorios(int n, unsigned semente) {
         item = {coordenada(gerador), coordenada(gerador)};
     }
     return itens;
+}
+
+int tamanho(const PedidoLabirinto& p) {
+    return p.lado * p.lado;
 }
 
 int tamanho(const Grade& grade) {
@@ -65,6 +84,29 @@ void rodarForcaBruta(const std::vector<Item>& itens) {
 
 void rodarDivisao(const std::vector<Item>& itens) {
     parMaisProximo(itens);
+}
+
+void rodarKruskalIngenuo(const PedidoLabirinto& p) {
+    gerarKruskal<UnionFindIngenuo>(p.lado, p.lado, p.semente);
+}
+
+void rodarKruskalOtimizado(const PedidoLabirinto& p) {
+    gerarKruskal<UnionFindOtimizado>(p.lado, p.lado, p.semente);
+}
+
+void rodarKruskalMaisBFS(const PedidoLabirinto& p) {
+    Labirinto lab(1, 1);
+    lab.grafo = gerarKruskal<UnionFindOtimizado>(p.lado, p.lado, p.semente);
+    lab.entrada = 0;
+    lab.saida = lab.grafo.numVertices() - 1;
+    const Bfs resultado = bfs(lab);
+    caminhoAte(resultado, lab.saida);
+}
+
+void rodarDFSMaisBFS(const PedidoLabirinto& p) {
+    const Labirinto lab = gerarDfsIterativa(p.lado, p.lado, p.semente);
+    const Bfs resultado = bfs(lab);
+    caminhoAte(resultado, lab.saida);
 }
 
 template <typename Instancia>
@@ -134,6 +176,10 @@ Resumo resumir(const std::vector<double>& tempos) {
 std::vector<Medida> rodarExperimentos() {
     std::vector<Medida> medidas;
     Experimentos e(medidas);
+    e.rodar({"E1", "kruskal UF ingenuo"}, LADOS_UF_INGENUO, pedidoLabirinto, rodarKruskalIngenuo);
+    e.rodar({"E1", "kruskal UF otimizado"}, LADOS_UF_OTIMIZADO, pedidoLabirinto, rodarKruskalOtimizado);
+    e.rodar({"E2", "kruskal + BFS"}, LADOS_E2, pedidoLabirinto, rodarKruskalMaisBFS);
+    e.rodar({"E2", "DFS iterativa + BFS"}, LADOS_E2, pedidoLabirinto, rodarDFSMaisBFS);
     e.rodar({"E3", "moedas ingenua"}, LADOS_INGENUA, gradeAleatoria, rodarIngenua);
     e.rodar({"E3", "moedas PD"}, LADOS_PD, gradeAleatoria, rodarPD);
     e.rodar({"E4", "par forca bruta"}, ITENS_FORCA_BRUTA, itensAleatorios, rodarForcaBruta);
