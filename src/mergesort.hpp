@@ -19,10 +19,10 @@ void intercalar(std::vector<T>& v, std::vector<T>& aux, int lo, int meio, int hi
     int k = lo;
 
     while (i <= meio && j <= hi) {
-        if (!comp(aux[j], aux[i])) {
-            v[k++] = std::move(aux[i++]);
-        } else {
+        if (comp(aux[j], aux[i])) {
             v[k++] = std::move(aux[j++]);
+        } else {
+            v[k++] = std::move(aux[i++]);
         }
     }
 
@@ -49,7 +49,7 @@ void mergesort(std::vector<T>& v, std::vector<T>& aux, int lo, int hi, Compare c
 // Complexidade: Θ(n lg n) de tempo e Θ(n) de espaço.
 template <typename T, typename Compare = std::less<T>>
 void mergesort(std::vector<T>& v, Compare comp = Compare{}) {
-    if (!v.empty()) {
+    if (v.size() > 1) {
         std::vector<T> aux(v.size());
         detalhe::mergesort(v, aux, 0, v.size() - 1, comp);
     }

@@ -31,6 +31,8 @@ class Heap{
         notificar(j);
     }
 
+    // Invariante da recursão: os dois filhos de pos são raízes de heaps válidos em lista[0..fim-1].
+    // Complexidade: O(lg n) de tempo, para n = fim.
     void corrigeHeapDescendo(int pos, int fim) {
         int melhor = pos;
         int esq = 2*pos + 1;
@@ -49,6 +51,8 @@ class Heap{
         }
     }
 
+    // Invariante da recursão: lista é um heap, exceto talvez entre pos e o pai de pos.
+    // Complexidade: O(lg n) de tempo, para n elementos.
     void corrigeHeapSubindo(int pos) {
         if (pos > 0) {
             int pai = (pos - 1) / 2;
@@ -70,12 +74,15 @@ class Heap{
         return static_cast<int>(lista.size());
     }
 
+    // Complexidade: O(lg n) de tempo, para n elementos.
     void inserir(T x) {
         lista.push_back(x);
         notificar(tamanho() - 1);
         corrigeHeapSubindo(tamanho() - 1);
     }
 
+    // Invariante do laço: no início de cada volta, todo nó j > i é raiz de um heap.
+    // Complexidade: Θ(n) de tempo, para n elementos.
     void constroiHeap(){
         for (int i = 0; i < tamanho(); ++i) {
             notificar(i);
@@ -85,6 +92,7 @@ class Heap{
         }
     }
 
+    // Complexidade: O(lg n) de tempo, para n elementos.
     T extrairTopo(){
         if (vazia()) {
             throw std::out_of_range("Heap vazia");
@@ -101,6 +109,7 @@ class Heap{
         return elemento;
     }
 
+    // Complexidade: O(lg n) de tempo, para n elementos.
     void atualizar(int pos, const T& novoValor) {
         if (pos < 0 || pos >= tamanho()) {
             throw std::out_of_range("Indice invalido na heap");
@@ -111,6 +120,9 @@ class Heap{
         corrigeHeapDescendo(pos, tamanho());
     }
 
+    // Invariante do laço: lista[0..i] é um heap com os elementos que ainda não saíram do topo,
+    // e lista[i+1..n-1] guarda os que saíram, em ordem.
+    // Complexidade: Θ(n lg n) de tempo, para n elementos.
     void heapSort(){
         constroiHeap();
         for (int i = tamanho() - 1; i > 0 ; i--){
