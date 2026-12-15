@@ -7,6 +7,7 @@
 #include "benchmark.hpp"
 #include "kruskal.hpp"
 #include "comparacao.hpp"
+#include "gerador.hpp"
 #include "ranking.hpp"
 #include "partida.hpp"
 
@@ -17,7 +18,10 @@
 #include <sstream>
 
 #ifdef _WIN32
-#include <windows.h>
+    #ifndef NOMINMAX
+        #define NOMINMAX
+    #endif
+    #include <windows.h>
 #endif
 
 namespace {
@@ -335,115 +339,27 @@ void compararGeradores(std::optional<Labirinto>&) {
     mostrarMedidas("DFS", medir(gerarDfsIterativa, L, C, sementes));
 }
 
-void recusar(const std::string& erro) {
-    std::cout << "arquivo recusado: " << erro << '\n';
-}
-
-// Invariante do laço: os jogadores antes de i já estão na tela.
-// Complexidade: Θ(n) de tempo, para n jogadores.
-void mostrarJogadores(const std::vector<Jogador>& jogadores) {
-    for (std::size_t i = 0; i < jogadores.size(); ++i) {
-        std::cout << "> " << i + 1 << ". " << jogadores[i].nome << ' ' << jogadores[i].pontuacao << " (id "
-                  << jogadores[i].id << ")\n";
-    }
-}
-
-void inserirJogador(Ranking& r) {
-    std::string nome;
-    int pontuacao = 0;
-    if (ler("nome: ", nome) && ler("pontuação: ", pontuacao)) {
-        std::cout << "> " << nome << " entrou com o id " << r.inserir(nome, pontuacao) << '\n';
-    }
-}
-
-void extrairMaximo(Ranking& r) {
-    if (r.vazio()) {
-        std::cout << "> o ranking está vazio\n";
-        return;
-    }
-    const Jogador j = r.extrairMaximo();
-    std::cout << "> saiu " << j.nome << ' ' << j.pontuacao << " (id " << j.id << ")\n";
-}
-
-void alterarPontuacao(Ranking& r) {
-    int id = 0;
-    int pontuacao = 0;
-    if (!ler("id: ", id) || !ler("nova pontuação: ", pontuacao)) {
-        return;
-    }
-    try {
-        r.alterarPontuacao(id, pontuacao);
-    } catch (const std::out_of_range&) {
-        std::cout << "> não há jogador com o id " << id << " no ranking\n";
-    }
-}
-
-void mostrarTop10(Ranking& r) {
-    mostrarJogadores(r.top10());
-}
-
-void mostrarRankingCompleto(Ranking& r) {
-    mostrarJogadores(r.rankingCompleto());
-}
-
-struct OpcaoDoRanking {
-    const char* nome;
-    void (*executar)(Ranking& r);
-};
-
-const OpcaoDoRanking OPCOES_DO_RANKING[] = {
-    {"Inserir jogador", inserirJogador},
-    {"Extrair o máximo", extrairMaximo},
-    {"Alterar a pontuação de um jogador", alterarPontuacao},
-    {"Top 10", mostrarTop10},
-    {"Ranking completo pelo heapsort", mostrarRankingCompleto},
-};
-
-const int NUM_OPCOES_DO_RANKING = sizeof(OPCOES_DO_RANKING) / sizeof(OPCOES_DO_RANKING[0]);
-
-// Invariante do laço: as opções 1 a i do ranking já estão na tela.
-// Complexidade: Θ(m) de tempo, para m opções.
-void mostrarMenuDoRanking() {
-    std::cout << '\n';
-    for (int i = 0; i < NUM_OPCOES_DO_RANKING; ++i) {
-        std::cout << i + 1 << ". " << OPCOES_DO_RANKING[i].nome << '\n';
-    }
-    std::cout << "0. Voltar\n";
-}
-
-void executarNoRanking(int opcao, Ranking& r) {
-    if (opcao < 1 || opcao > NUM_OPCOES_DO_RANKING) {
-        std::cout << "opção inválida\n";
-        return;
-    }
-    OPCOES_DO_RANKING[opcao - 1].executar(r);
-}
-
-// Invariante do laço: r guarda os jogadores do arquivo com as mudanças das opções já escolhidas.
-// Complexidade: Θ(m) de tempo por volta, para m opções, mais o custo da opção escolhida.
-void menuDoRanking(Ranking& r) {
-    int opcao = 0;
-    while (!std::cin.eof()) {
-        mostrarMenuDoRanking();
-        if (!ler("ranking> ", opcao)) {
-            continue;
-        }
-        if (opcao == 0) {
-            return;
-        }
-        executarNoRanking(opcao, r);
+void mostrarJogadores(const char* titulo, const std::vector<Jogador>& lista) {
+    std::cout << "> " << titulo << ":\n";
+    for (std::size_t i = 0; i < lista.size(); ++i) {
+        std::cout << "  " << i + 1 << ". " << lista[i].nome << " (" << lista[i].pontuacao << ")\n";
     }
 }
 
 void rankingDeJogadores(std::optional<Labirinto>&) {
     comArquivo([](const std::string& caminho) {
-        Ranking r;
+        Ranking ranking;
         std::string erro;
-        if (!r.carregarArquivo(caminho, erro)) {
-            recusar(erro);
+        if (!ranking.carregarArquivo(caminho, erro)) {
+            std::cout << "arquivo recusado: " << erro << '\n';
             return;
         }
-        menuDoRanking(r);
+        if (ranking.vazio()) {
+            std::cout << "> ranking vazio\n";
+            return;
+        }
+        mostrarJogadores("Top 10", ranking.top10());
+        mostrarJogadores("Ranking completo", ranking.rankingCompleto());
     });
 }
 
@@ -452,18 +368,82 @@ void partidaSimulada(std::optional<Labirinto>& lab) {
         std::vector<Evento> eventos;
         std::string erro;
         if (!carregarEventos(caminho, eventos, erro)) {
-            recusar(erro);
+            std::cout << "arquivo recusado: " << erro << '\n';
             return;
         }
-        const ResumoPartida p = simularPartida(*lab, eventos, std::cout);
-        if (!p.chegouNaSaida) {
-            std::cout << "> não há caminho de E até S\n";
+        const ResumoPartida r = simularPartida(*lab, eventos, std::cout);
+        if (!r.chegouNaSaida) {
+            std::cout << "> sem caminho até a saída\n";
             return;
         }
-        std::cout << "> chegou na saída em " << p.turnos << " turnos, com " << p.eventosAtivadosNoMapa
-                  << " eventos no mapa: " << p.armadilhasAcionadas << " armadilhas, " << p.melhorasAcionadas
-                  << " melhoras e " << p.dicasAcionadas << " dicas\n";
+        std::cout << "> chegou na saída em " << r.turnos << " turnos ("
+                  << r.eventosAtivadosNoMapa << " eventos ativados, "
+                  << r.armadilhasAcionadas << " armadilhas, "
+                  << r.melhorasAcionadas << " melhoras, "
+                  << r.dicasAcionadas << " dicas)\n";
     });
+}
+
+void mostrarResultadoDaGeracao(bool gerou) {
+    std::cout << (gerou ? "> arquivo gerado\n" : "não foi possível gerar o arquivo (parâmetros ou caminho inválidos)\n");
+}
+
+void gerarArquivoDeJogadores(const std::string& caminho) {
+    int qtd = 0;
+    unsigned semente = 0;
+    if (ler("quantidade de jogadores: ", qtd) && ler("semente: ", semente)) {
+        mostrarResultadoDaGeracao(gerador::gerarJogadores(caminho, qtd, semente));
+    }
+}
+
+void gerarArquivoDeEventos(const std::string& caminho) {
+    int qtd = 0;
+    int linhas = 0;
+    int colunas = 0;
+    unsigned semente = 0;
+    if (ler("quantidade de eventos: ", qtd) && ler("L: ", linhas) && ler("C: ", colunas) && ler("semente: ", semente)) {
+        mostrarResultadoDaGeracao(gerador::gerarEventos(caminho, qtd, linhas, colunas, semente));
+    }
+}
+
+void gerarArquivoDeMoedas(const std::string& caminho) {
+    int linhas = 0;
+    int colunas = 0;
+    unsigned semente = 0;
+    if (ler("L: ", linhas) && ler("C: ", colunas) && ler("semente: ", semente)) {
+        mostrarResultadoDaGeracao(gerador::gerarMoedas(caminho, linhas, colunas, semente));
+    }
+}
+
+void gerarArquivoDeItens(const std::string& caminho) {
+    int qtd = 0;
+    double limite = 0;
+    unsigned semente = 0;
+    if (ler("quantidade de itens: ", qtd) && ler("limite das coordenadas: ", limite) && ler("semente: ", semente)) {
+        mostrarResultadoDaGeracao(gerador::gerarItens(caminho, qtd, limite, semente));
+    }
+}
+
+void gerarDados(std::optional<Labirinto>&) {
+    int tipo = 0;
+    if (ler("o que gerar (1 jogadores, 2 eventos, 3 moedas, 4 itens): ", tipo)) {
+        switch (tipo) {
+        case 1:
+            comArquivo(gerarArquivoDeJogadores);
+            break;
+        case 2:
+            comArquivo(gerarArquivoDeEventos);
+            break;
+        case 3:
+            comArquivo(gerarArquivoDeMoedas);
+            break;
+        case 4:
+            comArquivo(gerarArquivoDeItens);
+            break;
+        default:
+            std::cout << "tipo inválido\n";
+        }
+    }
 }
 
 struct Opcao {
@@ -490,6 +470,7 @@ const Opcao OPCOES[] = {
     {"Desenhar com moedas e itens (moedas.txt e itens.txt)", true, desenharComMoedasEItens},
     {"Ranking de jogadores (jogadores.txt)", false, rankingDeJogadores},
     {"Partida simulada com os eventos (eventos.txt)", true, partidaSimulada},
+    {"Gerar arquivo de dados (jogadores, eventos, moedas ou itens)", false, gerarDados},
 };
 
 const int NUM_OPCOES = sizeof(OPCOES) / sizeof(OPCOES[0]);
@@ -523,8 +504,8 @@ void executar(int opcao, std::optional<Labirinto>& lab) {
 // Complexidade: Θ(n) de tempo por volta, para n opções, mais o custo da opção escolhida.
 int main() {
     #ifdef _WIN32
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
+        SetConsoleOutputCP(CP_UTF8);
+        SetConsoleCP(CP_UTF8);
     #endif
     std::optional<Labirinto> lab;
     int opcao = 0;
