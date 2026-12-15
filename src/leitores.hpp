@@ -3,6 +3,9 @@
 #include "par_mais_proximo.hpp"
 
 #include <string>
+#include <vector>
+
+const int LIMITE_TROCO = 1000000;
 
 struct Loja {
     std::vector<int> moedas;

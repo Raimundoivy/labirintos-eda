@@ -14,6 +14,10 @@ struct Parede {
     uint32_t peso;
 };
 
+// Invariante do laço principal: as arestas inseridas em g formam uma floresta, cada conjunto de uf
+// é uma árvore dessa floresta, e derrubadas conta as arestas inseridas.
+// Complexidade: O(n lg n) de tempo com o union-find otimizado, pelo mergesort das paredes, e O(n²) com o ingênuo,
+// cujo findSet custa O(n); Θ(n) de espaço, para n = L * C.
 template<typename UF>
 Grafo gerarKruskal(int linhas, int colunas, unsigned semente) {
     Grafo g(linhas, colunas);

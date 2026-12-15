@@ -5,6 +5,8 @@
 #include <sstream>
 #include <utility>
 
+// Invariante do laço: eventos guarda os i eventos das linhas 2 a i + 1, na ordem do arquivo.
+// Complexidade: Θ(k) de tempo e de espaço, para k eventos.
 bool carregarEventos(const std::string& caminho, std::vector<Evento>& eventos, std::string& erro) {
     eventos.clear();
     erro.clear();
@@ -29,7 +31,6 @@ bool carregarEventos(const std::string& caminho, std::vector<Evento>& eventos, s
         return false;
     }
 
-    eventos.reserve(static_cast<size_t>(qtd));
     for (int i = 0; i < qtd; ++i) {
         if (!std::getline(arq, linha)) {
             erro = "faltam linhas no arquivo de eventos";
@@ -62,6 +63,10 @@ bool carregarEventos(const std::string& caminho, std::vector<Evento>& eventos, s
     return true;
 }
 
+// Invariante do laço: caminho[idx] é a célula do jogador, e todo evento com turno até resumo.turnos
+// já saiu da min-heap para mapaEventos.
+// Complexidade: O(L * C + k lg k + (a + 1) * p) de tempo, para k eventos, a armadilhas acionadas
+// e p células no caminho.
 ResumoPartida simularPartida(const Labirinto& lab, const std::vector<Evento>& eventos, std::ostream& saida, int turnosMelhora, int passosDica) {
     ResumoPartida resumo;
     const Grafo& g = lab.grafo;
@@ -118,19 +123,20 @@ ResumoPartida simularPartida(const Labirinto& lab, const std::vector<Evento>& ev
 
             if (tipo == "ARMADILHA") {
                 ++resumo.armadilhasAcionadas;
-                // saida << "[Turno " << resumo.turnos << "] Voce caiu numa armadilha!\n";
+                saida << "[Turno " << resumo.turnos << "] Você caiu numa armadilha!\n";
                 idx = 0; // volta para lab.entrada
                 break;   // encerra o movimento restante deste turno
             } else if (tipo == "MELHORA") {
                 ++resumo.melhorasAcionadas;
                 turnosPassosDuplos += turnosMelhora;
-                // saida << "[Turno " << resumo.turnos << "] Voce obteve passos duplos por " << turnosMelhora << " turnos!\n";
+                saida << "[Turno " << resumo.turnos << "] Você obteve passos duplos por "
+                      << turnosMelhora << " turnos!\n";
             } else if (tipo == "DICA") {
                 ++resumo.dicasAcionadas;
-                // saida << "[Turno " << resumo.turnos << "] Voce obteve dicas do caminho!";
+                saida << "[Turno " << resumo.turnos << "] Você obteve dicas do caminho!";
                 for (int d = 1; d <= passosDica && idx + static_cast<size_t>(d) < caminho.size(); ++d) {
-                    // const int prox = caminho[idx + static_cast<size_t>(d)];
-                    // saida << " (" << g.linha(prox) << "," << g.coluna(prox) << ")";
+                    const int prox = caminho[idx + static_cast<size_t>(d)];
+                    saida << " (" << g.linha(prox) << "," << g.coluna(prox) << ")";
                 }
                 saida << '\n';
             }

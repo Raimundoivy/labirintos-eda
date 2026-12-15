@@ -16,9 +16,9 @@ using Grade = std::vector<std::vector<int>>;
 
 constexpr int EXECUCOES = 5;
 
-const int LADOS_UF_INGENUO[] = {10, 20, 40, 60, 80, 100, 120, 150};
-const int LADOS_UF_OTIMIZADO[] = {10, 20, 40, 80, 120, 160, 250, 400, 500};
-const int LADOS_E2[] = {10, 20, 40, 80, 120, 160, 250, 400, 500};
+const int LADOS_UF_INGENUO[] = {100, 140, 180, 250, 330, 450, 600};
+const int LADOS_UF_OTIMIZADO[] = {100, 180, 330, 600, 1100, 2000};
+const int LADOS_E2[] = {100, 180, 330, 600, 1100, 2000};
 const int LADOS_INGENUA[] = {2, 3, 4, 6, 8, 11, 16};
 const int LADOS_PD[] = {16, 32, 64, 128, 256, 512, 1024, 2048};
 const int ITENS_FORCA_BRUTA[] = {500, 1000, 2000, 4000, 8000, 16000};
@@ -149,6 +149,7 @@ private:
     std::vector<Medida>& medidas_;
 };
 
+// Complexidade: Θ(K · EXECUCOES) medições, com K tamanhos.
 // Invariante do laço: medidas_ tem um ponto para cada tamanho já medido, na ordem de tamanhos.
 template <typename Instancia, std::size_t K>
 void Experimentos::rodar(const Serie& serie, const int (&tamanhos)[K], Instancia (*gerar)(int, unsigned), void (*algoritmo)(const Instancia&)) {
@@ -159,6 +160,7 @@ void Experimentos::rodar(const Serie& serie, const int (&tamanhos)[K], Instancia
 
 }
 
+// Complexidade: Θ(k) de tempo, com k execuções.
 Resumo resumir(const std::vector<double>& tempos) {
     const double k = tempos.size();
     double soma = 0.0;
